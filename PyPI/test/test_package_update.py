@@ -2,8 +2,10 @@ import subprocess
 
 import pytest
 
-from conftest import Project
+from conftest import FakeClient, Project
 from spreen_bump import BumpError, PackageUpdate
+from spreen_bump.package.report import PackageReport
+from spreen_bump.package.registry import Registry
 
 MANIFEST = ('# Tools\npytest==8.0.0\nPygments[extra]==2.0 ; '
             'python_version > "3"\nflake8\n')
@@ -83,6 +85,42 @@ def test_directory_must_hold_requirements_inside_the_repository(
     for directory in ('..', '/tmp', 'other'):
         with pytest.raises(BumpError):
             PackageUpdate(project, directory)
+
+
+def test_report_explains_every_change(
+        project: Project, update: FakeUpdate) -> None:
+    project.write('app/requirements.lock', LOCK.replace(
+        'pytest==8.0.0', 'pytest==9.1.0').replace(
+        'pluggy==1.5.0', 'pluggy==1.6.0').replace('flake8==7.0.0\n', ''))
+    pytest_info = {
+        'info': {'summary': 'Simple powerful testing. With Python.',
+                 'project_urls': {
+                     'Funding': 'https://github.com/sponsors/x',
+                     'Source': 'https://github.com/pytest-dev/pytest'}},
+        'releases': {version: [{'upload_time': f'{date}T00:00:00'}]
+                     for version, date in {
+                         '8.0.0': '2024-01-01', '9.0.0': '2026-01-01',
+                         '9.1.0rc1': '2026-01-15', '9.1.0': '2026-02-01',
+                         '9.2.0': '2026-03-01'}.items()}}
+    body = PackageReport(update, Registry(FakeClient({
+        'https://pypi.org/pypi/pytest/json': pytest_info,
+        'https://api.github.com/repos/pytest-dev/pytest/releases'
+        '?per_page=100': [{
+            'tag_name': '9.1.0', 'html_url': 'https://r.test',
+            'published_at': '2026-02-01', 'draft': False,
+            'body': '* Add typed fixtures by @octocat\n'}]})),
+        'PyPI').render()
+    assert ('|`8.0.0` |`9.1.0` |**Major-level update.** Direct dependency '
+            'declared in `requirements.txt`.<br />Simple powerful testing.'
+            '<br />**Includes 2 releases:** `9.0.0` (2026-01-01), `9.1.0` '
+            "(2026-02-01).<br />**What's new:**<br />• Add typed fixtures"
+            '<br />[Release notes](https://r.test) · '
+            '[Compare `8.0.0...9.1.0`]') in body
+    assert 'Transitive dependency, required by `pytest`.' in body
+    assert '|`7.0.0` |- |**Removed.**' in body
+    assert '  n3 --> n2\n' in body
+    assert 'x-axis ["Major", "Minor", "Removed"]' in body
+    assert '<summary><code>pytest</code> 8.0.0 → 9.1.0</summary>' in body
 
 
 def test_requirers_come_from_the_environment(project: Project) -> None:
