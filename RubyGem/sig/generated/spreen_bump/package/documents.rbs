@@ -1,0 +1,34 @@
+# Generated from lib/spreen_bump/package/documents.rb with RBS::Inline
+
+module SpreenBump
+  module Package
+    # Mirrors versions into the copies written for humans.
+    module Documents
+      # Pre-releases included, so that a README that once documented
+      # `4.1.0.beta1` keeps following the lockfile. A deliberate range such as
+      # `- Bundler 4.x` matches nothing and stays as it is.
+      VERSION: ::Regexp
+
+      # Rewrites the `- <label> X.Y.Z` bullets and the `<label> X.Y.Z` inside a
+      # package.json description. Line endings and trailing spaces survive.
+      # @rbs content: String
+      # @rbs label: String
+      # @rbs version: String
+      # @rbs return: String
+      def self?.mirror_manager: (String content, String label, String version) -> String
+
+      # Rewrites the gem bullets of the Environment sections only, because a gem
+      # name is likelier than a package manager's to turn up in prose or in
+      # quoted output. The gem `rails` rewrites the bullet `- Rails 8.1.2`.
+      # @rbs content: String
+      # @rbs versions: Hash[String, String]
+      # @rbs return: String
+      def self?.mirror_environment: (String content, Hash[String, String] versions) -> String
+
+      # @rbs line: String
+      # @rbs known: Hash[String, String]
+      # @rbs return: String
+      def self?.mirror_bullet: (String line, Hash[String, String] known) -> String
+    end
+  end
+end

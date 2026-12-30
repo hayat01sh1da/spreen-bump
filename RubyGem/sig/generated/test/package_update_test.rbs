@@ -1,0 +1,33 @@
+# Generated from test/package_update_test.rb with RBS::Inline
+
+class PackageUpdateTest < RepositoryTest
+  GEMFILE: ::String
+
+  LOCK: ::String
+
+  README: ::String
+
+  def setup: () -> untyped
+
+  def test_relaxes_pins_to_the_major_version: () -> untyped
+
+  def test_run_updates_pins_and_documents: () -> untyped
+
+  def test_run_can_skip_the_toolchain: () -> untyped
+
+  def test_failure_restores_the_manifest: () -> untyped
+
+  def test_directory_must_hold_a_bundle_inside_the_repository: () -> untyped
+
+  private
+
+  attr_reader update: SpreenBump::Package::Update
+
+  # Puts `gem` and `bundle` stand-ins on PATH that log their arguments and
+  # install the given lockfile.
+  # @rbs lock: String
+  # @rbs status: Integer
+  # @rbs &block: () -> void
+  # @rbs return: Array[String]
+  def with_fake_commands: (String lock, ?status: Integer) { () -> void } -> Array[String]
+end

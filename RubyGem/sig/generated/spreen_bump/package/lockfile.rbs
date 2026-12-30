@@ -1,0 +1,38 @@
+# Generated from lib/spreen_bump/package/lockfile.rb with RBS::Inline
+
+module SpreenBump
+  module Package
+    # The parts of a Gemfile.lock an update report needs.
+    class Lockfile
+      SOURCES: Array[String]
+
+      attr_reader versions: Hash[String, String]
+
+      attr_reader requirements: Hash[String, String]
+
+      attr_reader requirers: Hash[String, Array[String]]
+
+      attr_reader bundler: String?
+
+      # @rbs content: String
+      # @rbs return: void
+      def initialize: (String content) -> void
+
+      private
+
+      # @rbs content: String
+      # @rbs return: Array[[String, Array[String]]]
+      def sections: (String content) -> Array[[ String, Array[String] ]]
+
+      # A gem sits at four spaces and each of its dependencies at six. The
+      # platform of a native gem (`nokogiri (1.18.0-x86_64-linux)`) is dropped.
+      # @rbs lines: Array[String]
+      # @rbs return: void
+      def parse_source: (Array[String] lines) -> void
+
+      # @rbs lines: Array[String]
+      # @rbs return: void
+      def parse_requirements: (Array[String] lines) -> void
+    end
+  end
+end
