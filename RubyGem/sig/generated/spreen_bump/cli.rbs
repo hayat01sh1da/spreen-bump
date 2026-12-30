@@ -1,0 +1,63 @@
+# Generated from lib/spreen_bump/cli.rb with RBS::Inline
+
+module SpreenBump
+  # Command line interface behind the `bump-ruby` executable:
+  # `bump-ruby runtime` and `bump-ruby packages`.
+  class CLI
+    COMMANDS: Hash[String, Symbol]
+
+    # @rbs argv: Array[String]
+    # @rbs return: Integer
+    def self.start: (?Array[String] argv) -> Integer
+
+    # @rbs argv: Array[String]
+    # @rbs return: void
+    def initialize: (Array[String] argv) -> void
+
+    # @rbs return: Integer
+    def run: () -> Integer
+
+    private
+
+    attr_reader argv: Array[String]
+
+    attr_reader directory: String
+
+    attr_reader label: String
+
+    attr_reader body: String?
+
+    attr_reader skip_toolchain: bool
+
+    attr_reader report_only: bool
+
+    attr_reader action: Symbol?
+
+    # @rbs return: Symbol
+    def command: () -> Symbol
+
+    # @rbs return: void
+    def bump_runtime: () -> void
+
+    # @rbs return: void
+    def update_packages: () -> void
+
+    # @rbs &block: () -> String
+    # @rbs return: void
+    def write_body: () { () -> String } -> void
+
+    # Step outputs for the workflow that opens the pull request.
+    # @rbs **outputs: untyped
+    # @rbs return: void
+    def write_outputs: (**untyped outputs) -> void
+
+    # @rbs return: void
+    def print_version: () -> void
+
+    # @rbs return: void
+    def print_help: () -> void
+
+    # @rbs return: OptionParser
+    def parser: () -> OptionParser
+  end
+end

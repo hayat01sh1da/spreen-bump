@@ -19,6 +19,7 @@ require_relative 'spreen_bump/package/entry'
 require_relative 'spreen_bump/package/row'
 require_relative 'spreen_bump/package/graph'
 require_relative 'spreen_bump/package/report'
+require_relative 'spreen_bump/cli'
 
 # Bumps what a Ruby project pins — the falcon's stoop, then the preen: moves
 # the Ruby runtime and the gems to their newest releases and writes a pull
