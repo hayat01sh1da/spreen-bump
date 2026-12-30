@@ -1,0 +1,36 @@
+# Generated from lib/spreen_bump/markdown.rb with RBS::Inline
+
+module SpreenBump
+  # Markdown fragments shared by the two pull request descriptions.
+  module Markdown
+    # @rbs headings: Array[String]
+    # @rbs rows: Array[Array[String]]
+    # @rbs return: String
+    def self?.table: (Array[String] headings, Array[Array[String]] rows) -> String
+
+    # @rbs chart: String
+    # @rbs return: String
+    def self?.mermaid: (String chart) -> String
+
+    # Joins the names as `a`, `b` and `c`.
+    # @rbs names: Array[String]
+    # @rbs return: String
+    def self?.code_list: (Array[String] names) -> String
+
+    # @rbs count: Integer
+    # @rbs noun: String
+    # @rbs return: String
+    def self?.plural: (Integer count, String noun) -> String
+
+    # @rbs counts: Array[[String, Integer]]
+    # @rbs unit: String
+    # @rbs horizontal: bool
+    # @rbs return: String
+    def self?.bar_chart: (Array[[ String, Integer ]] counts, String unit, ?horizontal: bool) -> String
+
+    # A reference to the workflow run, empty outside GitHub Actions.
+    # @rbs workflow: String
+    # @rbs return: String
+    def self?.workflow_run_link: (String workflow) -> String
+  end
+end

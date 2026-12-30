@@ -1,0 +1,98 @@
+# Generated from lib/spreen_bump/release_notes.rb with RBS::Inline
+
+module SpreenBump
+  # Quotes third-party release notes in a pull request description.
+  #
+  # Release notes are third-party text, so they are defused before they reach
+  # the pull request: @-mentions get a zero-width space (no notifications), and
+  # issue references point at redirect.github.com (no backlinks in upstream
+  # issues), the way Dependabot does it.
+  module ReleaseNotes
+    ZERO_WIDTH_SPACE: ::String
+
+    REDIRECT: ::String
+
+    MAX_LINES: ::Integer
+
+    MAX_HIGHLIGHT: ::Integer
+
+    MENTION: ::Regexp
+
+    # A bullet together with the indented lines it wraps onto.
+    BULLET: ::Regexp
+
+    # What a highlight drops: contributor credits, links, hashes, issue numbers.
+    STRIPPED: Array[[ Regexp, String ]]
+
+    # Chores, so that the first highlights are the ones worth reading.
+    SKIPPED: Regexp
+
+    FENCE: ::Regexp
+
+    LAYOUT: Regexp
+
+    # Existing links and Redmine references (`Bug #22188` is a
+    # bugs.ruby-lang.org ticket, not a GitHub issue) pass through untouched.
+    KEPT: ::Regexp
+
+    REPOSITORY_ISSUE: ::Regexp
+
+    ISSUE: ::Regexp
+
+    ISSUE_URL: ::Regexp
+
+    # The bullet points of release notes, one condensed line each.
+    # @rbs notes: String
+    # @rbs return: Array[String]
+    def self?.highlights: (String notes) -> Array[String]
+
+    # @rbs bullet: String
+    # @rbs return: String?
+    def self?.condense: (String bullet) -> String?
+
+    # @rbs line: String
+    # @rbs return: String
+    def self?.truncate: (String line) -> String
+
+    # Release notes made safe to embed: headings become bold lines so the
+    # template outline stays intact, and long notes are cut off without leaving
+    # a code fence or a <details> element open.
+    # @rbs notes: String
+    # @rbs repository: String
+    # @rbs return: String
+    def self?.to_markdown: (String notes, String repository) -> String
+
+    # Sponsor banners and other layout HTML carry nothing to review. Code
+    # fences are passed through as they are.
+    # @rbs notes: String
+    # @rbs return: Array[String]
+    def self?.without_layout: (String notes) -> Array[String]
+
+    # Drops leading blank lines and collapses the other runs of them.
+    # @rbs lines: Array[String]
+    # @rbs return: Array[String]
+    def self?.squeeze: (Array[String] lines) -> Array[String]
+
+    # @rbs lines: Array[String]
+    # @rbs repository: String
+    # @rbs return: Array[String]
+    def self?.defuse_all: (Array[String] lines, String repository) -> Array[String]
+
+    # @rbs lines: Array[String]
+    # @rbs return: Array[String]
+    def self?.closing_lines: (Array[String] lines) -> Array[String]
+
+    # An issue reference as a link, or the kept text when no number matched.
+    # @rbs found: String
+    # @rbs repository: String?
+    # @rbs number: String?
+    # @rbs short: bool
+    # @rbs return: String
+    def self?.link_issue: (String found, String? repository, String? number, ?short: bool) -> String
+
+    # @rbs line: String
+    # @rbs repository: String
+    # @rbs return: String
+    def self?.defuse: (String line, String repository) -> String
+  end
+end
