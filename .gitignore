@@ -1,0 +1,13 @@
+# Ruby
+RubyGem/*.gem
+RubyGem/.bundle/
+RubyGem/pkg/
+RubyGem/vendor/
+
+# Python
+PyPI/build/
+PyPI/**/__pycache__/
+PyPI/**/.pytest_cache/
+PyPI/**/.mypy_cache/
+PyPI/dist/
+PyPI/**/*.egg-info/
