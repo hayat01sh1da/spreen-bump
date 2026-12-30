@@ -7,17 +7,20 @@ module SpreenBump
   # Release notes are third-party text, so they are defused before they reach
   # the pull request: @-mentions get a zero-width space (no notifications), and
   # issue references point at redirect.github.com (no backlinks in upstream
-  # issues), the way Dependabot does it.
+  # issues), the way Dependabot does it. Hostile notes must not stall the run
+  # either, so no pattern may take time that grows with the square of a line's
+  # length.
   module ReleaseNotes
     ZERO_WIDTH_SPACE = "\u200B"
     REDIRECT         = 'https://redirect.github.com'
     MAX_LINES        = 40
     MAX_HIGHLIGHT    = 120
+    MAX_BULLET       = 1000
 
     MENTION = /@[\w-]+(?:\[bot\])?/
 
     # A bullet together with the indented lines it wraps onto.
-    BULLET = /^ ?[*-][ \t]+(.+(?:\n[ \t]{2,}(?![*-][ \t]).*\S.*)*)/
+    BULLET = /^ ?[*-][ \t]+(.+(?:\n(?=[ \t]{2})(?![ \t]{2}[*-][ \t])[ \t]*\S.*)*)/
 
     # What a highlight drops: contributor credits, links, hashes, issue numbers.
     STRIPPED = [
@@ -48,15 +51,14 @@ module SpreenBump
 
     FENCE  = /\A\s*(?:```|~~~)/
     LAYOUT = Regexp.union(
-      /\A\s*<!--.*-->\s*\z/,
       %r{\A\s*</?(?:p|div|picture|source|img|br|a|td|tr)\b[^>]*>\s*\z}i,
-      /\A\#{1,6}\s+.*sponsors?\s*\z/i
+      /\A\#{1,6}\s.*sponsors?\s*\z/i
     ) #: Regexp
 
     # Existing links and Redmine references (`Bug #22188` is a
     # bugs.ruby-lang.org ticket, not a GitHub issue) pass through untouched.
-    KEPT             = /\[[^\]]*\]\([^)]*\)|\b(?:Bug|Feature|Misc) #\d+/
-    REPOSITORY_ISSUE = %r{(#{KEPT})|(?<![\w/.\[-])([\w.-]+/[\w.-]+)#(\d+)\b}
+    KEPT             = /\[[^\[\]]*\]\([^()]*(?:\([^()]*\)[^()]*)*\)|\b(?:Bug|Feature|Misc) #\d+/
+    REPOSITORY_ISSUE = %r{(#{KEPT})|(?<![\w/.\[-])([\w.-]{1,39}/[\w.-]{1,100})#(\d+)\b}
     ISSUE            = %r{(#{KEPT})|(?<![\w/&\[#-])#(\d+)\b(?!\])}
     ISSUE_URL        = %r{https://github\.com/([\w.-]+/[\w.-]+)/(issues|pull|discussions)/}
 
@@ -72,7 +74,8 @@ module SpreenBump
     # @rbs bullet: String
     # @rbs return: String?
     def condense(bullet)
-      line = STRIPPED.reduce(bullet) { |text, (pattern, replacement)| text.gsub(pattern, replacement) }
+      start = bullet[0, MAX_BULLET].to_s
+      line  = STRIPPED.reduce(start) { |text, (pattern, replacement)| text.gsub(pattern, replacement) }
       return if line.length < 8 || line.match?(SKIPPED)
 
       truncate(line.gsub(/@(?=[A-Za-z0-9])/, "@#{ZERO_WIDTH_SPACE}").gsub('|', '\\|').gsub('<', '&lt;'))
@@ -109,7 +112,7 @@ module SpreenBump
     def without_layout(notes)
       fenced = false
       tables = 0
-      notes.delete("\r").lines(chomp: true).reject do |line|
+      without_comments(notes.delete("\r").lines(chomp: true)).reject do |line|
         fenced = !fenced if tables.zero? && line.match?(FENCE)
         next false if fenced
 
@@ -117,6 +120,26 @@ module SpreenBump
         hidden  = tables.positive? || line.match?(LAYOUT)
         tables -= 1 if tables.positive? && line.match?(%r{</table>}i)
         hidden
+      end
+    end
+
+    # A comment that spans lines could be cut off before its end, which would
+    # hide the rest of the pull request description.
+    # @rbs lines: Array[String]
+    # @rbs return: Array[String]
+    def without_comments(lines)
+      commented = false
+      fenced    = false
+      lines.reject do |line|
+        if commented
+          commented = !line.include?('-->')
+          next true
+        end
+        fenced = !fenced if line.match?(FENCE)
+        next false if fenced || !line.lstrip.start_with?('<!--')
+
+        commented = !line.include?('-->')
+        commented || line.rstrip.end_with?('-->')
       end
     end
 
@@ -166,8 +189,10 @@ module SpreenBump
     # @rbs repository: String
     # @rbs return: String
     def defuse(line, repository)
-      line.sub(/\A\#{1,6}\s+(.+?)\s*#*\s*\z/, '**\1**')
-          .gsub(%r{\[@([\w-]+)\]\(https://github\.com/[\w-]+/?\)}, '@\1')
+      heading = line[/\A\#{1,6}\s+(\S(?:.*[^\s#])?)/, 1]
+      line    = "**#{heading}**" if heading
+
+      line.gsub(%r{\[@([\w-]+)\]\(https://github\.com/[\w-]+/?\)}, '@\1')
           .gsub(ISSUE_URL, "#{REDIRECT}/\\1/\\2/")
           .gsub(REPOSITORY_ISSUE) { |found| link_issue(found, Regexp.last_match(2), Regexp.last_match(3)) }
           .gsub(ISSUE) { |found| link_issue(found, repository, Regexp.last_match(2), short: true) }

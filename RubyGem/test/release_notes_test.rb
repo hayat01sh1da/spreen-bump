@@ -43,4 +43,30 @@ class ReleaseNotesTest < Minitest::Test
 
     assert_equal("Text\n```\n<br>\n```\n", output)
   end
+
+  def test_comments_are_dropped_outside_fences
+    notes  = "<!-- one -->\nText\n<!-- two\nlines -->\n```\n<!-- code\n```\n<!-- kept --> tail\n<!-- open\nhidden\n"
+    output = SpreenBump::ReleaseNotes.to_markdown(notes, 'a/b')
+
+    assert_equal("Text\n```\n<!-- code\n```\n<!-- kept --> tail\n", output)
+  end
+
+  def test_headings_become_bold_lines
+    output = SpreenBump::ReleaseNotes.to_markdown("# One ##\n## Two #a  \n### ###\n#four\n", 'a/b')
+
+    assert_equal("**One**\n**Two #a**\n**#**\n#four\n", output)
+  end
+
+  def test_hostile_notes_do_not_stall
+    size  = 50_000
+    lines = ['[' * size, '[](' * size, "# a#{' ' * size}x", "# #{' ' * size}x", "- #{'<' * size}",
+             "- #{'[' * size}", "- a\n#{' ' * size}\n", "- a#{' ' * size}b", '-' * size]
+    start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    lines.each do |line|
+      SpreenBump::ReleaseNotes.highlights(line)
+      SpreenBump::ReleaseNotes.to_markdown(line, 'a/b')
+    end
+
+    assert_operator(Process.clock_gettime(Process::CLOCK_MONOTONIC) - start, :<, 10)
+  end
 end

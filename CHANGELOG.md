@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).  
 One repository hosts two packages, so releases are tagged per ecosystem (`ruby-vX.Y.Z` for the RubyGems gem, `python-vX.Y.Z` for the PyPI library).
 
+## [0.1.1] - 2026-12-31
+
+### 1. Security
+
+- Release notes written to exhaust the regular expressions no longer stall `bump-python` or `bump-ruby`.
+- An HTML comment that spans several lines of the release notes is left out, so that it can no longer hide the rest of the pull request description.
+
 ## [0.1.0] - 2026-12-31
 
 The first release of both packages.
