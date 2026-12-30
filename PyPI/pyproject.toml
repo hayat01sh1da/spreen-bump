@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spreen-bump"
-version = "0.1.0"
+version = "0.1.1"
 description = "Bump the Python runtime and the pip libraries of a repository, with a pull request description that explains every change."
 readme = "README.md"
 license = "MIT"
