@@ -1,0 +1,23 @@
+# frozen_string_literal: true
+
+D = Steep::Diagnostic
+
+target :app do
+  check 'lib'
+  check 'test'
+  signature 'sig'
+
+  library 'json'
+  library 'net-http'
+  library 'openssl'
+  library 'socket'
+  library 'uri'
+  library 'yaml'
+  library 'open3'
+  library 'fileutils'
+  library 'tmpdir'
+  library 'optparse'
+  library 'minitest'
+
+  configure_code_diagnostics(D::Ruby.default)
+end

@@ -1,0 +1,5 @@
+# Generated from lib/spreen_bump/version.rb with RBS::Inline
+
+module SpreenBump
+  VERSION: ::String
+end

@@ -1,0 +1,11 @@
+# frozen_string_literal: true
+# rbs_inline: enabled
+
+require_relative 'spreen_bump/version'
+require_relative 'spreen_bump/error'
+
+# Bumps what a Ruby project pins — the falcon's stoop, then the preen: moves
+# the Ruby runtime and the gems to their newest releases and writes a pull
+# request description that explains every change.
+module SpreenBump
+end
