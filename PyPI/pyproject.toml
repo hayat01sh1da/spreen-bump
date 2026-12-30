@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spreen-bump"
+version = "0.1.0"
+description = "Bump the Python runtime and the pip libraries of a repository, with a pull request description that explains every change."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE.txt"]
+authors = [{ name = "hayat01sh1da" }]
+requires-python = ">=3.10"
+keywords = ["python", "pip", "dependencies", "update", "version-bump"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/hayat01sh1da/spreen-bump"
+Source = "https://github.com/hayat01sh1da/spreen-bump"
+Changelog = "https://github.com/hayat01sh1da/spreen-bump/blob/master/CHANGELOG.md"
+
+[project.scripts]
+bump-python = "spreen_bump.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+spreen_bump = ["py.typed"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["test"]
+
+[tool.mypy]
+python_version = "3.14"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+mypy_path = "src"
