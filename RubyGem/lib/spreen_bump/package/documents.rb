@@ -22,9 +22,11 @@ module SpreenBump
         bullets = content.gsub(/^([ \t]*[-*][ \t]+#{label}[ \t]+v?)#{VERSION}(?=[ \t\r]*$)/) do
           "#{::Regexp.last_match(1)}#{version}"
         end
-        bullets.gsub(/^.*"description"\s*:.*$/) do |line|
+        bullets.lines.map do |line|
+          next line unless line.match?(/"description"\s*:/)
+
           line.gsub(/(\b#{label}[ \t]+v?)#{VERSION}(?![\w.]*\w)/) { "#{::Regexp.last_match(1)}#{version}" }
-        end
+        end.join
       end
 
       # Rewrites the gem bullets of the Environment sections only, because a gem
