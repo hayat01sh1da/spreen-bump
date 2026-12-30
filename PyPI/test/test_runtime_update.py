@@ -4,6 +4,8 @@ import pytest
 
 from conftest import FakeClient, Project
 from spreen_bump import BumpError, RuntimeUpdate
+from spreen_bump.runtime.releases import RELEASES_URL
+from spreen_bump.runtime.report import RuntimeReport
 from spreen_bump.runtime.update import MANIFEST_URL, TAGS_URL
 
 
@@ -80,3 +82,31 @@ def test_failures_are_reported(project: Project) -> None:
     project.commit({'.python-version': '3.14.1\n'})
     with pytest.raises(BumpError, match='Could not read the Python releases'):
         bump(project, {})
+
+
+def test_report_explains_the_bump(project: Project) -> None:
+    project.commit({'.python-version': '3.14.1\n',
+                    'README.md': '## 1. Environment\n\n- Python 3.14.1\n'})
+    link = '<a class="headerlink" href="#x">¶</a></h3>'
+    page = ('<section id="python-3-15-0-final">'
+            f'<h3>Library{link}<ul><li><p>gh-1: Add a &lt;b&gt; option</p>'
+            '</li></ul></section>'
+            '<section id="python-3-14-2-final">'
+            f'<h3>Security{link}<ul><li><p>gh-2: Fix a header injection</p>'
+            '</li></ul></section>')
+    update = bump(project, {
+        **BUILDS,
+        RELEASES_URL: [{'name': 'Python 3.14.2',
+                        'release_date': '2026-03-01T00:00:00Z'}],
+        'https://docs.python.org/release/3.15.0/whatsnew/changelog.html':
+            page})
+    body = RuntimeReport(update, 'PyPI').render()
+    assert 'by the Daily Runtime Update - PyPI workflow.  ' in body
+    assert '|2026-03-01 |**Includes 1 security fix** |1 |' in body
+    assert '- Security: Fix a header injection\n' in body
+    assert '- Add a &lt;b> option\n' in body
+    assert ('|`README.md` |`- Python 3.14.1` |`- Python 3.15.0` |'
+            '**Documentation**<br />Line 3: The Environment') in body
+    assert ('across 2 files (1 version pin, 1 documentation file), taking in '
+            '2 releases.  ') in body
+    assert 'crosses from the 3.14 series into 3.15' in body
