@@ -59,6 +59,25 @@ class RuntimeUpdateTest < RepositoryTest
     assert_match(/Could not read the Ruby releases/, assert_raises(SpreenBump::Error) { bump({}) }.message)
   end
 
+  def test_report_explains_the_bump
+    commit('.ruby-version' => "4.0.1\n", 'README.md' => "## 1. Environment\n\n- Ruby 4.0.1\n")
+    notes = "## Changes\n\n* [Bug #1: Crash in GC - Ruby - Ruby Issue Tracking System](https://bugs.test/1)\n" \
+            "* [Feature #2: Faster hashes - Ruby - Ruby Issue Tracking System](https://bugs.test/2)\nCVE-2026-1\n"
+    body  = SpreenBump::Runtime::Report.new(
+      bump(**BUILDS, SpreenBump::Runtime::Releases::DATES_URL => "- version: 4.0.2\n  date: 2026-03-01\n",
+                     'https://api.github.com/repos/ruby/ruby/releases/tags/v4.0.2' =>
+                       { tag_name: 'v4.0.2', html_url: 'https://r.test', body: notes }), 'RubyGem'
+    ).render
+
+    assert_includes(body, 'automatically by the Daily Runtime Update - RubyGem workflow.  ')
+    assert_includes(body, '|[4.0.2](https://r.test) |2026-03-01 |**Security release** (CVE-2026-1) |2 |')
+    assert_includes(body,
+                    '|`README.md` |`- Ruby 4.0.1` |`- Ruby 4.1.0` |**Documentation**<br />Line 3: The Environment')
+    assert_includes(body, 'across 2 files (1 version pin, 1 documentation file), taking in 2 releases.  ')
+    assert_includes(body, 'crosses from the 4.0 series into 4.1')
+    assert_equal(4, body.scan(/^## \d\. /).length)
+  end
+
   private
 
   # @rbs responses: Hash[String, untyped]

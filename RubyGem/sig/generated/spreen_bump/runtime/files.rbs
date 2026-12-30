@@ -1,0 +1,76 @@
+# Generated from lib/spreen_bump/runtime/files.rb with RBS::Inline
+
+module SpreenBump
+  module Runtime
+    # The table and the diagram of the files a runtime bump rewrote, with what
+    # each copy of the version controls.
+    class Files
+      MAX_CODE: ::Integer
+
+      NOUNS: Hash[String, String]
+
+      # @rbs update: Update
+      # @rbs return: void
+      def initialize: (Update update) -> void
+
+      # @rbs return: Integer
+      def count: () -> Integer
+
+      # "2 version pins, 1 lockfile"
+      # @rbs return: String
+      def breakdown: () -> String
+
+      # @rbs return: String
+      def table: () -> String
+
+      # The bump fanning out to every copy, grouped by what the copy controls.
+      # @rbs return: String
+      def diagram: () -> String
+
+      private
+
+      attr_reader update: Update
+
+      # @rbs return: Hash[String, Array[String]]
+      def categories: () -> Hash[String, Array[String]]
+
+      # Identical rewrites share one before/after pair, and every distinct role
+      # lists the lines it covers.
+      # @rbs path: String
+      # @rbs changes: Array[Update::Change]
+      # @rbs return: Array[String]
+      def row: (String path, Array[Update::Change] changes) -> Array[String]
+
+      # @rbs path: String
+      # @rbs return: String
+      def category: (String path) -> String
+
+      # What the copy of the version on this line controls.
+      # @rbs path: String
+      # @rbs line: String
+      # @rbs return: String
+      def role: (String path, String line) -> String
+
+      # @rbs path: String
+      # @rbs return: String
+      def image_role: (String path) -> String
+
+      # @rbs path: String
+      # @rbs line: String
+      # @rbs return: String
+      def document_role: (String path, String line) -> String
+
+      # A rewritten line before and after. A long line is shown from a little
+      # before its first difference, so the version that moved is in view.
+      # @rbs change: Update::Change
+      # @rbs return: [String, String]
+      def code_pair: (Update::Change change) -> [ String, String ]
+
+      # Part of a line as an inline code span that survives a table cell.
+      # @rbs text: String
+      # @rbs start: Integer
+      # @rbs return: String
+      def code_span: (String text, Integer start) -> String
+    end
+  end
+end
