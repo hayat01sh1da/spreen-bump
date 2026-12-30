@@ -1,0 +1,95 @@
+# Generated from lib/spreen_bump/package/update.rb with RBS::Inline
+
+module SpreenBump
+  module Package
+    # Updates the gems of one application: relaxes every `~>` pin of the Gemfile
+    # to its major version, updates RubyGems, Bundler and every gem within those
+    # bounds, pins the Gemfile to the resolved versions, and mirrors them to the
+    # Environment sections of the READMEs that document them.
+    class Update
+      # READMEs spell Bundler two ways, and both follow BUNDLED WITH.
+      MANAGER_LABELS: Array[String]
+
+      PIN: ::Regexp
+
+      attr_reader manifest: String
+
+      attr_reader lockfile: String
+
+      attr_reader mirrored: Array[String]
+
+      # @rbs repository: Repository
+      # @rbs directory: String
+      # @rbs return: void
+      def initialize: (Repository repository, ?String directory) -> void
+
+      # @rbs skip_toolchain: bool
+      # @rbs return: void
+      def run: (?skip_toolchain: bool) -> void
+
+      # @rbs return: bool
+      def changed?: () -> bool
+
+      # @rbs return: Lockfile
+      def locked: () -> Lockfile
+
+      # @rbs return: Lockfile
+      def previously_locked: () -> Lockfile
+
+      # @rbs return: Array[String]
+      def declared: () -> Array[String]
+
+      # Widens each pin to its major version (minor version for 0.x gems), since
+      # `~> 8.1.3` would keep minor releases out. Major upgrades stay manual.
+      # @rbs return: void
+      def relax_pins: () -> void
+
+      # @rbs return: void
+      def pin_resolved_versions: () -> void
+
+      # Mirrors the versions on disk. A copy that drifted in an earlier run is
+      # corrected too, even when today's run upgrades nothing.
+      # @rbs return: void
+      def mirror_to_documents: () -> void
+
+      private
+
+      attr_reader repository: Repository
+
+      attr_reader directory: Pathname
+
+      # @rbs name: String
+      # @rbs return: String
+      def path_of: (String name) -> String
+
+      # @rbs &block: (String, String) -> String?
+      # @rbs return: void
+      def rewrite_pins: () { (String, String) -> String? } -> void
+
+      # @rbs path: String
+      # @rbs content: String
+      # @rbs current: Lockfile
+      # @rbs return: String
+      def mirror: (String path, String content, Lockfile current) -> String
+
+      # The files in the application's directory and in every directory above it,
+      # so that two applications of one repository never overwrite each other's
+      # versions.
+      # @rbs return: Array[String]
+      def documents: () -> Array[String]
+
+      # @rbs return: void
+      def update_toolchain: () -> void
+
+      # A failed update must not leave the relaxed pins behind.
+      # @rbs &block: () -> void
+      # @rbs return: void
+      def restore_on_failure: () { () -> void } -> void
+
+      # Runs outside the bundle this tool may itself be running in.
+      # @rbs *command: String
+      # @rbs return: void
+      def execute: (*String command) -> void
+    end
+  end
+end

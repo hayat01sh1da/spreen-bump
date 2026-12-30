@@ -1,0 +1,57 @@
+# Generated from lib/spreen_bump/package/entry.rb with RBS::Inline
+
+module SpreenBump
+  module Package
+    # One changed gem; an empty version stands for its absence.
+    class Entry < Data
+      attr_reader name(): String
+
+      attr_reader old(): String
+
+      attr_reader new(): String
+
+      attr_reader requirement(): bool
+
+      def self.new: (String name, String old, String new, bool requirement) -> instance
+                  | (name: String, old: String, new: String, requirement: bool) -> instance
+
+      def self.members: () -> [ :name, :old, :new, :requirement ]
+
+      def members: () -> [ :name, :old, :new, :requirement ]
+    end
+
+    # Reopened, so that rbs-inline sees the methods.
+    class Entry
+      LEVELS: Array[String]
+
+      # Every difference between two lockfiles, sorted by name.
+      # @rbs before: Lockfile
+      # @rbs after: Lockfile
+      # @rbs return: Array[Entry]
+      def self.between: (Lockfile before, Lockfile after) -> Array[Entry]
+
+      # @rbs lock: Lockfile
+      # @rbs name: String
+      # @rbs return: String
+      def self.version_in: (Lockfile lock, String name) -> String
+
+      # @rbs name: String
+      # @rbs versions: Array[String]
+      # @rbs requirement: bool
+      # @rbs return: Entry
+      def self.build: (String name, Array[String] versions, ?requirement: bool) -> Entry
+
+      # @rbs return: String
+      def what: () -> String
+
+      # The class of the entry in the diagrams.
+      # @rbs return: String
+      def style: () -> String
+
+      private
+
+      # @rbs return: String
+      def level: () -> String
+    end
+  end
+end

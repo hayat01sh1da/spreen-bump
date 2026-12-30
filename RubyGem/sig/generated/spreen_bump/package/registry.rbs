@@ -1,0 +1,79 @@
+# Generated from lib/spreen_bump/package/registry.rb with RBS::Inline
+
+module SpreenBump
+  module Package
+    # What RubyGems.org and GitHub say about a gem.
+    class Registry
+      # One GitHub release.
+      class Release < Data
+        attr_reader tag(): String
+
+        attr_reader url(): String
+
+        attr_reader date(): String
+
+        attr_reader body(): String
+
+        def self.new: (String tag, String url, String date, String body) -> instance
+                    | (tag: String, url: String, date: String, body: String) -> instance
+
+        def self.members: () -> [ :tag, :url, :date, :body ]
+
+        def members: () -> [ :tag, :url, :date, :body ]
+      end
+
+      URL_KEYS: Array[String]
+
+      # @rbs client: Client
+      # @rbs return: void
+      def initialize: (Client client) -> void
+
+      # @rbs name: String
+      # @rbs return: String
+      def url: (String name) -> String
+
+      # The first sentence of the gem's summary, safe for a table cell.
+      # @rbs name: String
+      # @rbs return: String
+      def summary: (String name) -> String
+
+      # `owner/repo` on GitHub from the URLs the gem lists, source code first.
+      # Empty when it is not hosted there.
+      # @rbs name: String
+      # @rbs return: String
+      def source_repository: (String name) -> String
+
+      # @rbs name: String
+      # @rbs return: String
+      def changelog_url: (String name) -> String
+
+      # Version => date of every release with old < version <= new, oldest first.
+      # Pre-releases are skipped unless the new version is one itself.
+      # @rbs name: String
+      # @rbs old: String
+      # @rbs new: String
+      # @rbs return: Hash[String, String]
+      def releases_between: (String name, String old, String new) -> Hash[String, String]
+
+      # Tags come in many shapes (v1.2.3, 1.2.3, rubocop-v1.2.3), so any tag that
+      # ends in the version matches, preferring one that names the gem.
+      # @rbs repository: String
+      # @rbs name: String
+      # @rbs version: String
+      # @rbs return: Release?
+      def github_release: (String repository, String name, String version) -> Release?
+
+      private
+
+      attr_reader client: Client
+
+      # @rbs name: String
+      # @rbs return: Hash[String, untyped]
+      def info: (String name) -> Hash[String, untyped]
+
+      # @rbs name: String
+      # @rbs return: Hash[String, String]
+      def published: (String name) -> Hash[String, String]
+    end
+  end
+end

@@ -1,0 +1,13 @@
+# Generated from test/release_notes_test.rb with RBS::Inline
+
+class ReleaseNotesTest < Minitest::Test
+  def test_highlights_drop_credits_and_chores: () -> untyped
+
+  def test_highlights_are_truncated_with_balanced_code: () -> untyped
+
+  def test_markdown_is_defused: () -> untyped
+
+  def test_long_markdown_closes_fences_and_details: () -> untyped
+
+  def test_layout_html_is_dropped_outside_fences: () -> untyped
+end

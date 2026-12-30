@@ -1,0 +1,71 @@
+# Generated from lib/spreen_bump/package/report.rb with RBS::Inline
+
+module SpreenBump
+  module Package
+    # The pull request description of a gem update.
+    class Report
+      NOTES_BUDGET: ::Integer
+
+      LOOKUP_LIMIT: ::Integer
+
+      TITLES: Hash[String, String]
+
+      # @rbs update: Update
+      # @rbs registry: Registry
+      # @rbs label: String
+      # @rbs return: void
+      def initialize: (Update update, Registry registry, String label) -> void
+
+      # @rbs return: String
+      def render: () -> String
+
+      private
+
+      attr_reader update: Update
+
+      attr_reader registry: Registry
+
+      attr_reader workflow: String
+
+      attr_reader direct: Array[String]
+
+      attr_reader requirers: Hash[String, Array[String]]
+
+      attr_reader entries: Array[Entry]
+
+      # @rbs return: String
+      def overview: () -> String
+
+      # @rbs return: String
+      def summary: () -> String
+
+      # @rbs return: Hash[Entry, Row]
+      def rows: () -> Hash[Entry, Row]
+
+      # @rbs return: String
+      def table: () -> String
+
+      # @rbs entry: Entry
+      # @rbs return: String
+      def kind: (Entry entry) -> String
+
+      # @rbs name: String
+      # @rbs return: String
+      def required_by: (String name) -> String
+
+      # @rbs return: String
+      def graph: () -> String
+
+      # @rbs return: String
+      def chart: () -> String
+
+      # The full notes of the declared dependencies, while the budget lasts.
+      # @rbs return: String
+      def notes: () -> String
+
+      # @rbs names: Array[String]
+      # @rbs return: String
+      def left_out: (Array[String] names) -> String
+    end
+  end
+end

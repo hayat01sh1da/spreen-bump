@@ -1,0 +1,47 @@
+# Generated from lib/spreen_bump/runtime/report.rb with RBS::Inline
+
+module SpreenBump
+  module Runtime
+    # The pull request description of a runtime bump.
+    class Report
+      # @rbs update: Update
+      # @rbs label: String
+      # @rbs return: void
+      def initialize: (Update update, String label) -> void
+
+      # @rbs return: String
+      def render: () -> String
+
+      private
+
+      attr_reader update: Update
+
+      attr_reader workflow: String
+
+      attr_reader files: Files
+
+      attr_reader releases: Releases
+
+      # @rbs return: String
+      def overview: () -> String
+
+      # @rbs return: String
+      def differences: () -> String
+
+      # @rbs return: String
+      def summary: () -> String
+
+      # @rbs return: String
+      def references: () -> String
+
+      # @rbs return: String
+      def release_count: () -> String
+
+      # @rbs return: String
+      def tag: () -> String
+
+      # @rbs return: String
+      def series_note: () -> String
+    end
+  end
+end

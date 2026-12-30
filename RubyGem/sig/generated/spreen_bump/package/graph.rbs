@@ -1,0 +1,48 @@
+# Generated from lib/spreen_bump/package/graph.rb with RBS::Inline
+
+module SpreenBump
+  module Package
+    # Mermaid flowchart from each declared dependency down to every updated gem
+    # it pulls in, along the shortest path through the Gemfile.lock.
+    class Graph
+      MAX_NODES: ::Integer
+
+      STYLES: Hash[String, String]
+
+      # @rbs entries: Array[Entry]
+      # @rbs direct: Array[String]
+      # @rbs requirers: Hash[String, Array[String]]
+      # @rbs return: void
+      def initialize: (Array[Entry] entries, Array[String] direct, Hash[String, Array[String]] requirers) -> void
+
+      # Empty when no updated gem is transitive, or when there are too many.
+      # @rbs return: String
+      def render: () -> String
+
+      private
+
+      attr_reader entries: Array[Entry]
+
+      attr_reader direct: Array[String]
+
+      attr_reader requirers: Hash[String, Array[String]]
+
+      # @rbs return: Array[String]
+      def transitive_names: () -> Array[String]
+
+      # @rbs name: String
+      # @rbs return: String
+      def node: (String name) -> String
+
+      # Breadth first from the gem up to the nearest declared one.
+      # @rbs name: String
+      # @rbs return: Array[[String, String]]
+      def path_to: (String name) -> Array[[ String, String ]]
+
+      # @rbs from: String
+      # @rbs below: Hash[String, String?]
+      # @rbs return: Array[[String, String]]
+      def walk_down: (String from, Hash[String, String?] below) -> Array[[ String, String ]]
+    end
+  end
+end

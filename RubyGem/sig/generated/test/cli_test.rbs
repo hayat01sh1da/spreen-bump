@@ -1,0 +1,19 @@
+# Generated from test/cli_test.rb with RBS::Inline
+
+class CLITest < RepositoryTest
+  LOCK: ::String
+
+  def test_version_and_help: () -> untyped
+
+  def test_command_is_required: () -> untyped
+
+  def test_errors_are_one_line: () -> untyped
+
+  def test_report_only_writes_the_body_and_the_outputs: () -> untyped
+
+  private
+
+  # @rbs *arguments: String
+  # @rbs return: [Integer, String, String]
+  def start: (*String arguments) -> [ Integer, String, String ]
+end

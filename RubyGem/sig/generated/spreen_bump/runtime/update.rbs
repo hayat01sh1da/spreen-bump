@@ -1,0 +1,118 @@
+# Generated from lib/spreen_bump/runtime/update.rb with RBS::Inline
+
+module SpreenBump
+  module Runtime
+    # Finds the newest stable release ruby/setup-ruby can install, new minor and
+    # major series included, and moves the version files together with every
+    # human-facing copy: Dockerfile images and ARGs, the `RUBY VERSION` section
+    # of each Gemfile.lock, README.md, SECURITY.md and package.json descriptions.
+    # CHANGELOG.md keeps its history, and .github/workflows/ is left alone
+    # because GITHUB_TOKEN cannot push workflow changes.
+    class Update
+      # One rewritten line.
+      class Change < Data
+        attr_reader line(): Integer
+
+        attr_reader before(): String
+
+        attr_reader after(): String
+
+        def self.new: (Integer line, String before, String after) -> instance
+                    | (line: Integer, before: String, after: String) -> instance
+
+        def self.members: () -> [ :line, :before, :after ]
+
+        def members: () -> [ :line, :before, :after ]
+      end
+
+      VERSION_FILE: ::String
+
+      BUILDS_URL: ::String
+
+      TAGS_URL: ::String
+
+      STABLE: ::Regexp
+
+      IMAGE: ::Regexp
+
+      ACTION_PIN: ::Regexp
+
+      # Text that precedes a Ruby version wherever it is documented or pinned.
+      PREFIXES: ::Regexp
+
+      attr_reader client: Client
+
+      attr_reader old: String
+
+      attr_reader new: String
+
+      attr_reader notices: Array[String]
+
+      attr_reader changes: Hash[String, Array[Change]]
+
+      # @rbs repository: Repository
+      # @rbs client: Client
+      # @rbs return: void
+      def initialize: (Repository repository, Client client) -> void
+
+      # @rbs return: void
+      def run: () -> void
+
+      # @rbs return: bool
+      def changed?: () -> bool
+
+      # Every release the bump takes in: old < version <= new, oldest first.
+      # @rbs return: Array[String]
+      def releases: () -> Array[String]
+
+      # Replaces the version after each known prefix. In a markdown table row the
+      # padding before the next `|` absorbs the change in length, so the columns
+      # stay aligned.
+      # @rbs line: String
+      # @rbs return: String
+      def replace_version: (String line) -> String
+
+      private
+
+      attr_reader repository: Repository
+
+      # A composite action pins its runtime in action.yml instead of a version
+      # file.
+      # @rbs return: String
+      def pinned_version: () -> String
+
+      # @rbs return: Array[String]
+      def installable_versions: () -> Array[String]
+
+      # @rbs return: String
+      def newest_version: () -> String
+
+      # @rbs version: String
+      # @rbs return: bool
+      def usable?: (String version) -> bool
+
+      # @rbs return: bool
+      def needs_image?: () -> bool
+
+      # A failed lookup counts as unpublished: the next daily run tries again.
+      # @rbs version: String
+      # @rbs return: bool
+      def image_published?: (String version) -> bool
+
+      # @rbs return: Array[String]
+      def candidate_files: () -> Array[String]
+
+      # @rbs path: String
+      # @rbs return: void
+      def rewrite: (String path) -> void
+
+      # @rbs line: String
+      # @rbs return: String
+      def replace_pin: (String line) -> String
+
+      # @rbs padding: String
+      # @rbs return: String
+      def pad: (String padding) -> String
+    end
+  end
+end

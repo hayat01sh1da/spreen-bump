@@ -1,0 +1,85 @@
+# Generated from lib/spreen_bump/runtime/releases.rb with RBS::Inline
+
+module SpreenBump
+  module Runtime
+    # What changed in Ruby itself: every release a runtime bump takes in.
+    class Releases
+      # One Ruby release with the changes its notes list.
+      class Release < Data
+        attr_reader version(): String
+
+        attr_reader url(): String
+
+        attr_reader date(): String
+
+        attr_reader body(): String
+
+        attr_reader entries(): Array[String]
+
+        def self.new: (String version, String url, String date, String body, Array[String] entries) -> instance
+                    | (version: String, url: String, date: String, body: String, entries: Array[String]) -> instance
+
+        def self.members: () -> [ :version, :url, :date, :body, :entries ]
+
+        def members: () -> [ :version, :url, :date, :body, :entries ]
+      end
+
+      DATES_URL: ::String
+
+      MAX_HIGHLIGHTS: ::Integer
+
+      KINDS: Hash[Regexp, String]
+
+      # @rbs update: Update
+      # @rbs return: void
+      def initialize: (Update update) -> void
+
+      # @rbs return: Integer
+      def count: () -> Integer
+
+      # @rbs return: String
+      def render: () -> String
+
+      private
+
+      attr_reader update: Update
+
+      # @rbs return: Array[Release]
+      def releases: () -> Array[Release]
+
+      # Tags read `v3_4_1` up to Ruby 3 and `v4.0.0` from Ruby 4 on.
+      # @rbs version: String
+      # @rbs return: Release
+      def look_up: (String version) -> Release
+
+      # @rbs return: Hash[String, String]
+      def dates: () -> Hash[String, String]
+
+      # Patch releases list their fixes as
+      # `* [Bug #n: title - Ruby - Ruby Issue Tracking System](url)`.
+      # @rbs body: String
+      # @rbs return: Array[String]
+      def parse_entries: (String body) -> Array[String]
+
+      # @rbs return: String
+      def table: () -> String
+
+      # @rbs release: Release
+      # @rbs return: String
+      def kind: (Release release) -> String
+
+      # @rbs return: String
+      def highlights: () -> String
+
+      # @rbs return: String
+      def histogram: () -> String
+
+      # @rbs entry: String
+      # @rbs return: String
+      def entry_kind: (String entry) -> String
+
+      # @rbs return: String
+      def notes: () -> String
+    end
+  end
+end
