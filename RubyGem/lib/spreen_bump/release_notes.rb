@@ -58,7 +58,7 @@ module SpreenBump
     # Existing links and Redmine references (`Bug #22188` is a
     # bugs.ruby-lang.org ticket, not a GitHub issue) pass through untouched.
     KEPT             = /\[[^\[\]]*\]\([^()]*(?:\([^()]*\)[^()]*)*\)|\b(?:Bug|Feature|Misc) #\d+/
-    REPOSITORY_ISSUE = %r{(#{KEPT})|(?<![\w/.\[-])([\w.-]+/[\w.-]+)#(\d+)\b}
+    REPOSITORY_ISSUE = %r{(#{KEPT})|(?<![\w/.\[-])([\w.-]{1,39}/[\w.-]{1,100})#(\d+)\b}
     ISSUE            = %r{(#{KEPT})|(?<![\w/&\[#-])#(\d+)\b(?!\])}
     ISSUE_URL        = %r{https://github\.com/([\w.-]+/[\w.-]+)/(issues|pull|discussions)/}
 
@@ -189,8 +189,10 @@ module SpreenBump
     # @rbs repository: String
     # @rbs return: String
     def defuse(line, repository)
-      line.sub(/\A\#{1,6}\s+(\S(?:.*[^\s#])?).*\z/, '**\1**')
-          .gsub(%r{\[@([\w-]+)\]\(https://github\.com/[\w-]+/?\)}, '@\1')
+      heading = line[/\A\#{1,6}\s+(\S(?:.*[^\s#])?)/, 1]
+      line    = "**#{heading}**" if heading
+
+      line.gsub(%r{\[@([\w-]+)\]\(https://github\.com/[\w-]+/?\)}, '@\1')
           .gsub(ISSUE_URL, "#{REDIRECT}/\\1/\\2/")
           .gsub(REPOSITORY_ISSUE) { |found| link_issue(found, Regexp.last_match(2), Regexp.last_match(3)) }
           .gsub(ISSUE) { |found| link_issue(found, repository, Regexp.last_match(2), short: true) }

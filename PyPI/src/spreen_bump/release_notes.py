@@ -64,7 +64,7 @@ _ISSUE_URL = re.compile(
 _KEPT = (r'(\[[^\[\]]*\]\([^()]*(?:\([^()]*\)[^()]*)*\)'
          r'|\b(?:Bug|Feature|Misc) #\d+)')
 _REPOSITORY_ISSUE = re.compile(
-    _KEPT + r'|(?<![\w/.\[-])([\w.-]+/[\w.-]+)#(\d+)\b')
+    _KEPT + r'|(?<![\w/.\[-])([\w.-]{1,39}/[\w.-]{1,100})#(\d+)\b')
 _ISSUE = re.compile(_KEPT + r'|(?<![\w/&\[#-])#(\d+)\b(?!\])')
 
 
