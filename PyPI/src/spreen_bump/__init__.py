@@ -3,9 +3,11 @@ moves the Python runtime and the pip libraries to their newest releases and
 writes a pull request description that explains every change."""
 
 from .error import BumpError
+from .runtime.update import RuntimeUpdate
 from .version import __version__
 
 __all__ = [
     'BumpError',
+    'RuntimeUpdate',
     '__version__',
 ]
