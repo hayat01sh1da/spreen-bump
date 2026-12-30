@@ -1,0 +1,44 @@
+# Generated from test/test_helper.rb with RBS::Inline
+
+# Answers lookups from a table instead of the network.
+class FakeClient < SpreenBump::Client
+  # @rbs responses: Hash[String, untyped]
+  # @rbs return: void
+  def initialize: (?Hash[String, untyped] responses) -> void
+
+  # @rbs url: String
+  # @rbs return: String
+  def text: (String url) -> String
+end
+
+# A throwaway git repository per test.
+class RepositoryTest < Minitest::Test
+  # @rbs return: void
+  def setup: () -> void
+
+  # @rbs return: void
+  def teardown: () -> void
+
+  private
+
+  attr_reader root: String
+
+  attr_reader repository: SpreenBump::Repository
+
+  # @rbs files: Hash[String, String]
+  # @rbs return: void
+  def commit: (Hash[String, String] files) -> void
+
+  # Minitest 6 no longer ships `stub`, and plain `rake` runs on whichever
+  # Minitest comes with Ruby.
+  # @rbs object: Module
+  # @rbs name: Symbol
+  # @rbs result: untyped
+  # @rbs &block: () -> untyped
+  # @rbs return: untyped
+  def with_stub: (Module object, Symbol name, untyped result) { () -> untyped } -> untyped
+
+  # @rbs *arguments: String
+  # @rbs return: void
+  def git: (*String) -> void
+end

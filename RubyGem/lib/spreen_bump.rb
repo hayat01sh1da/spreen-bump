@@ -3,6 +3,8 @@
 
 require_relative 'spreen_bump/version'
 require_relative 'spreen_bump/error'
+require_relative 'spreen_bump/client'
+require_relative 'spreen_bump/repository'
 
 # Bumps what a Ruby project pins — the falcon's stoop, then the preen: moves
 # the Ruby runtime and the gems to their newest releases and writes a pull

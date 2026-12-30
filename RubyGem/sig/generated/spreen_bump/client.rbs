@@ -1,0 +1,58 @@
+# Generated from lib/spreen_bump/client.rb with RBS::Inline
+
+module SpreenBump
+  # HTTP lookups against the registries and the GitHub API. Every response is
+  # cached for the run, and a lookup that fails yields an empty result, which
+  # only leaves its part of the description out.
+  class Client
+    USER_AGENT: ::String
+
+    GITHUB_API: ::String
+
+    MAX_REDIRECTS: ::Integer
+
+    # @rbs token: String?
+    # @rbs timeout: Integer
+    # @rbs return: void
+    def initialize: (?token: String?, ?timeout: Integer) -> void
+
+    # @rbs url: String
+    # @rbs return: String
+    def text: (String url) -> String
+
+    # @rbs url: String
+    # @rbs return: untyped
+    def json: (String url) -> untyped
+
+    # @rbs path: String
+    # @rbs return: untyped
+    def github: (String path) -> untyped
+
+    # @rbs url: String
+    # @rbs return: bool
+    def exists?: (String url) -> bool
+
+    private
+
+    attr_reader token: String
+
+    attr_reader timeout: Integer
+
+    attr_reader cache: Hash[String, String]
+
+    # @rbs url: String
+    # @rbs redirects: Integer
+    # @rbs return: String
+    def fetch: (String url, Integer redirects) -> String
+
+    # @rbs uri: untyped
+    # @rbs headers: Hash[String, String]
+    # @rbs return: untyped
+    def get: (untyped uri, Hash[String, String] headers) -> untyped
+
+    # The token is only ever sent to the GitHub API, redirects included.
+    # @rbs url: String
+    # @rbs return: Hash[String, String]
+    def headers_for: (String url) -> Hash[String, String]
+  end
+end
