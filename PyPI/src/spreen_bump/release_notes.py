@@ -3,7 +3,8 @@
 Release notes are third-party text, so they are defused before they reach the
 pull request: @-mentions get a zero-width space (no notifications), and issue
 references point at redirect.github.com (no backlinks in upstream issues), the
-way Dependabot does it."""
+way Dependabot does it. Hostile notes must not stall the run either, so no
+pattern may take time that grows with the square of a line's length."""
 
 import re
 from collections.abc import Iterator
@@ -11,12 +12,14 @@ from collections.abc import Iterator
 ZERO_WIDTH_SPACE = '\u200b'
 MAX_LINES = 40
 MAX_HIGHLIGHT = 120
+MAX_BULLET = 1000
 
 _MENTION = r'@[\w-]+(?:\[bot\])?'
 
 # A bullet together with the indented lines it wraps onto.
 _BULLET = re.compile(
-    r'^ ?[*-][ \t]+(.+(?:\n[ \t]{2,}(?![*-][ \t]).*\S.*)*)', re.M)
+    r'^ ?[*-][ \t]+'
+    r'(.+(?:\n(?=[ \t]{2})(?![ \t]{2}[*-][ \t])[ \t]*\S.*)*)', re.M)
 
 # What a highlight drops: contributor credits, links, hashes, issue numbers.
 _STRIPPED: list[tuple[re.Pattern[str], str]] = [
@@ -49,17 +52,17 @@ _SKIPPED = [
 ]
 
 _LAYOUT = re.compile(
-    r'^\s*<!--.*-->\s*$|'
     r'^\s*</?(?:p|div|picture|source|img|br|a|td|tr)\b[^>]*>\s*$', re.I)
-_SPONSORS = re.compile(r'^#{1,6}\s+.*sponsors?\s*$', re.I)
-_HEADING = re.compile(r'^#{1,6}\s+(.+?)\s*#*\s*$')
+_SPONSORS = re.compile(r'^#{1,6}\s.*sponsors?\s*$', re.I)
+_HEADING = re.compile(r'^#{1,6}\s+(\S(?:.*[^\s#])?).*$')
 _LINKED_MENTION = re.compile(
     r'\[@([\w-]+)\]\(https://github\.com/[\w-]+/?\)')
 _ISSUE_URL = re.compile(
     r'https://github\.com/([\w.-]+/[\w.-]+)/(issues|pull|discussions)/')
 # Existing links and Redmine references (`Bug #22188` is a bugs.ruby-lang.org
 # ticket, not a GitHub issue) pass through untouched.
-_KEPT = r'(\[[^\]]*\]\([^)]*\)|\b(?:Bug|Feature|Misc) #\d+)'
+_KEPT = (r'(\[[^\[\]]*\]\([^()]*(?:\([^()]*\)[^()]*)*\)'
+         r'|\b(?:Bug|Feature|Misc) #\d+)')
 _REPOSITORY_ISSUE = re.compile(
     _KEPT + r'|(?<![\w/.\[-])([\w.-]+/[\w.-]+)#(\d+)\b')
 _ISSUE = re.compile(_KEPT + r'|(?<![\w/&\[#-])#(\d+)\b(?!\])')
@@ -76,7 +79,7 @@ def highlights(notes: str) -> list[str]:
 
 
 def _condense(bullet: str) -> str:
-    line = bullet
+    line = bullet[:MAX_BULLET]
     for pattern, replacement in _STRIPPED:
         line = pattern.sub(replacement, line)
     if len(line) < 8 or any(skip.search(line) for skip in _SKIPPED):
@@ -124,7 +127,7 @@ def _without_layout(notes: str) -> Iterator[str]:
     fences are passed through as they are."""
     tables = 0
     fenced = False
-    for line in notes.replace('\r', '').splitlines():
+    for line in _without_comments(notes.replace('\r', '').splitlines()):
         if not tables and re.match(r'\s*(?:```|~~~)', line):
             fenced = not fenced
         elif not fenced:
@@ -135,6 +138,23 @@ def _without_layout(notes: str) -> Iterator[str]:
                     tables -= 1
                 continue
             if _LAYOUT.search(line) or _SPONSORS.search(line):
+                continue
+        yield line
+
+
+def _without_comments(lines: list[str]) -> Iterator[str]:
+    """A comment that spans lines could be cut off before its end, which would
+    hide the rest of the pull request description."""
+    commented = fenced = False
+    for line in lines:
+        if commented:
+            commented = '-->' not in line
+            continue
+        if re.match(r'\s*(?:```|~~~)', line):
+            fenced = not fenced
+        elif not fenced and line.lstrip().startswith('<!--'):
+            commented = '-->' not in line
+            if commented or line.rstrip().endswith('-->'):
                 continue
         yield line
 

@@ -1,3 +1,5 @@
+import time
+
 from spreen_bump.release_notes import highlights, to_markdown
 
 
@@ -41,3 +43,28 @@ def test_long_markdown_closes_fences_and_details() -> None:
 def test_layout_html_is_dropped_outside_fences() -> None:
     notes = '<table>\n<tr>\nad\n</table>\n\n\nText\n```\n<br>\n```\n'
     assert to_markdown(notes, 'a/b') == 'Text\n```\n<br>\n```\n'
+
+
+def test_comments_are_dropped_outside_fences() -> None:
+    notes = ('<!-- one -->\nText\n<!-- two\nlines -->\n```\n<!-- code\n```\n'
+             '<!-- kept --> tail\n<!-- open\nhidden\n')
+    assert to_markdown(notes, 'a/b') == (
+        'Text\n```\n<!-- code\n```\n<!-- kept --> tail\n')
+
+
+def test_headings_become_bold_lines() -> None:
+    notes = '# One ##\n## Two #a  \n### ###\n#four\n'
+    assert to_markdown(notes, 'a/b') == (
+        '**One**\n**Two #a**\n**#**\n#four\n')
+
+
+def test_hostile_notes_do_not_stall() -> None:
+    size = 50_000
+    gap = ' ' * size
+    start = time.monotonic()
+    for line in ('[' * size, '[](' * size, f'# a{gap}x', f'# {gap}x',
+                 '- ' + '<' * size, '- ' + '[' * size, f'- a\n{gap}\n',
+                 f'- a{gap}b', '-' * size):
+        highlights(line)
+        to_markdown(line, 'a/b')
+    assert time.monotonic() - start < 10
