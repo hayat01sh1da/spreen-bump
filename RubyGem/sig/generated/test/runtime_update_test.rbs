@@ -1,0 +1,23 @@
+# Generated from test/runtime_update_test.rb with RBS::Inline
+
+class RuntimeUpdateTest < RepositoryTest
+  BUILDS: untyped
+
+  TAGS: untyped
+
+  def test_moves_every_copy_to_the_newest_stable_release: () -> untyped
+
+  def test_table_columns_stay_aligned: () -> untyped
+
+  def test_waits_for_the_docker_image: () -> untyped
+
+  def test_up_to_date_changes_nothing: () -> untyped
+
+  def test_failures_are_reported: () -> untyped
+
+  private
+
+  # @rbs responses: Hash[String, untyped]
+  # @rbs return: SpreenBump::Runtime::Update
+  def bump: (?Hash[String, untyped] responses) -> SpreenBump::Runtime::Update
+end
