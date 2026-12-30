@@ -10,4 +10,10 @@ class ReleaseNotesTest < Minitest::Test
   def test_long_markdown_closes_fences_and_details: () -> untyped
 
   def test_layout_html_is_dropped_outside_fences: () -> untyped
+
+  def test_comments_are_dropped_outside_fences: () -> untyped
+
+  def test_headings_become_bold_lines: () -> untyped
+
+  def test_hostile_notes_do_not_stall: () -> untyped
 end
