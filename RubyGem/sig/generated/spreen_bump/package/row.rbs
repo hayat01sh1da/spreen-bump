@@ -1,0 +1,69 @@
+# Generated from lib/spreen_bump/package/row.rb with RBS::Inline
+
+module SpreenBump
+  module Package
+    # The table row of one changed gem: why it is there, every release between
+    # the two versions, the highlights of their notes, and links.
+    class Row
+      MAX_RELEASES: ::Integer
+
+      # @rbs entry: Entry
+      # @rbs registry: Registry
+      # @rbs kind: String
+      # @rbs return: void
+      def initialize: (Entry entry, Registry registry, String kind) -> void
+
+      # @rbs detailed: bool
+      # @rbs return: Array[String]
+      def cells: (?detailed: bool) -> Array[String]
+
+      # The full notes of every release, empty when none are published.
+      # @rbs return: String
+      def notes: () -> String
+
+      # @rbs return: bool
+      def released?: () -> bool
+
+      private
+
+      attr_reader entry: Entry
+
+      attr_reader registry: Registry
+
+      attr_reader kind: String
+
+      # @rbs version: String
+      # @rbs return: String
+      def code: (String version) -> String
+
+      # @rbs return: String
+      def repository: () -> String
+
+      # @rbs return: Hash[String, String]
+      def versions: () -> Hash[String, String]
+
+      # The GitHub releases of the newest versions, newest first.
+      # @rbs return: Hash[String, Registry::Release]
+      def releases: () -> Hash[String, Registry::Release]
+
+      # @rbs return: Array[String]
+      def details: () -> Array[String]
+
+      # @rbs return: String
+      def release_list: () -> String
+
+      # @rbs return: Array[String]
+      def highlights: () -> Array[String]
+
+      # @rbs return: String
+      def missing_notes: () -> String
+
+      # @rbs return: Array[String]
+      def links: () -> Array[String]
+
+      # @rbs release: Registry::Release
+      # @rbs return: String
+      def compare_link: (Registry::Release release) -> String
+    end
+  end
+end

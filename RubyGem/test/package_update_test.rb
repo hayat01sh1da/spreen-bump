@@ -81,9 +81,49 @@ class PackageUpdateTest < RepositoryTest
     end
   end
 
+  def test_report_explains_every_change
+    changes = { 'rails (8.1.3.1)' => 'rails (8.2.0)', '1.18.0-x86' => '1.18.1-x86',
+                "racc (1.8.0)\n" => "racc (2.0.0)\n", 'steep (~> 0.9.2)' => 'steep (~> 0.9)' }
+    repository.write('app/Gemfile.lock', changes.reduce(LOCK) { |lock, (old, new)| lock.sub(old, new) })
+    registry = SpreenBump::Package::Registry.new(FakeClient.new(rails_responses))
+    body = SpreenBump::Package::Report.new(update, registry, 'Rails').render
+
+    assert_includes(body, '|[`nokogiri`](https://rubygems.org/gems/nokogiri) |`1.18.0` |`1.18.1` |' \
+                          '**Patch-level update.** Transitive dependency, required by `rails`.')
+    assert_includes(body, '**Minor-level update.** Direct dependency declared in `Gemfile`.' \
+                          '<br />Full-stack web framework.<br />' \
+                          '**Includes 2 releases:** `8.1.4` (2026-01-01), `8.2.0` (2026-02-01).' \
+                          "<br />**What's new:**<br />• Add typed params")
+    assert_includes(body, '[Compare `v8.1.3.1...v8.2.0`](https://github.com/rails/rails/compare/v8.1.3.1...v8.2.0)')
+    assert_includes(body, '|`~> 0.9.2` |`~> 0.9` |**Version requirement update.**')
+    assert_includes(body, "  n1 --> n2\n  n3 --> n1\n")
+    assert_includes(body, 'x-axis ["Major", "Minor", "Patch", "Requirement"]')
+    assert_includes(body, '<summary><code>rails</code> 8.1.3.1 → 8.2.0</summary>')
+  end
+
+  def test_report_without_changes
+    body = SpreenBump::Package::Report.new(update, SpreenBump::Package::Registry.new(FakeClient.new), 'Rails').render
+
+    assert_includes(body, 'No dependency changes detected')
+    refute_includes(body, 'mermaid')
+  end
+
   private
 
   attr_reader :update #: SpreenBump::Package::Update
+
+  # @rbs return: Hash[String, untyped]
+  def rails_responses
+    versions = { '8.1.4' => '2026-01-01', '8.2.0.rc1' => '2026-01-15', '8.2.0' => '2026-02-01',
+                 '8.3.0' => '2026-03-01' }
+    { 'https://rubygems.org/api/v1/gems/rails.json' =>
+        { info: 'Full-stack web framework. Loved by many.', source_code_uri: 'https://github.com/rails/rails/tree/v8' },
+      'https://rubygems.org/api/v1/versions/rails.json' =>
+        versions.map { |number, date| { number:, created_at: "#{date}T00:00:00Z" } },
+      'https://api.github.com/repos/rails/rails/releases?per_page=100' =>
+        [{ tag_name: 'v8.2.0', html_url: 'https://r.test/8.2.0', published_at: '2026-02-01', draft: false,
+           body: "* Add typed params by @dhh in https://github.com/rails/rails/pull/1\n" }] }
+  end
 
   # Puts `gem` and `bundle` stand-ins on PATH that log their arguments and
   # install the given lockfile.

@@ -19,9 +19,16 @@ class PackageUpdateTest < RepositoryTest
 
   def test_directory_must_hold_a_bundle_inside_the_repository: () -> untyped
 
+  def test_report_explains_every_change: () -> untyped
+
+  def test_report_without_changes: () -> untyped
+
   private
 
   attr_reader update: SpreenBump::Package::Update
+
+  # @rbs return: Hash[String, untyped]
+  def rails_responses: () -> Hash[String, untyped]
 
   # Puts `gem` and `bundle` stand-ins on PATH that log their arguments and
   # install the given lockfile.
