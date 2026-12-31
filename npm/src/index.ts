@@ -7,4 +7,6 @@ export { Client } from './client.ts';
 export type { ClientOptions } from './client.ts';
 export { SpreenBumpError } from './error.ts';
 export { Repository } from './repository.ts';
+export { renderReport as renderRuntimeReport } from './runtime/report.ts';
+export { Update as RuntimeUpdate } from './runtime/update.ts';
 export { VERSION } from './version.ts';
