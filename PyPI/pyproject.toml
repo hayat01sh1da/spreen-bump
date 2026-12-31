@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spreen-bump"
-version = "0.1.1"
+version = "1.0.0"
 description = "Bump the Python runtime and the pip libraries of a repository, with a pull request description that explains every change."
 readme = "README.md"
 license = "MIT"
@@ -13,7 +13,7 @@ authors = [{ name = "hayat01sh1da" }]
 requires-python = ">=3.10"
 keywords = ["python", "pip", "dependencies", "update", "version-bump"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
