@@ -3,4 +3,6 @@
  * the Node.js runtime and the packages to their newest releases and writes a
  * pull request description that explains every change.
  */
+export { Client } from './client.ts';
+export type { ClientOptions } from './client.ts';
 export { VERSION } from './version.ts';
