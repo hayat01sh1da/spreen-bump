@@ -1,6 +1,6 @@
-# This workflow updates gem dependencies every day and opens a pull
-# request when any dependency changes are detected. It runs bump-ruby from
-# this repository's own sources.
+# This workflow updates gem dependencies every day and opens a pull request
+# when any dependency changes are detected
+# (see https://github.com/hayat01sh1da/runtime-and-dependency-bump-action).
 
 name: Daily Dependencies Update - RubyGem
 
@@ -20,28 +20,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup-ruby
+      - uses: hayat01sh1da/runtime-and-dependency-bump-action@v0.1.0
         with:
-          job-name: update_gem_dependencies
-      - name: Update Gem Dependencies
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: ruby -I RubyGem/lib RubyGem/exe/bump-ruby packages --directory RubyGem --label RubyGem --body "${{ runner.temp }}/pr_body.md"
-      - name: Compute Timestamp
-        run: echo "TIMESTAMP=$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M:%S JST')" >> "$GITHUB_ENV"
-      - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v8
-        with:
-          sign-commits: true
+          language: ruby
+          command: packages
+          directory: RubyGem
+          label: RubyGem
+          pull-request: 'true'
           branch: ${{ github.repository_owner }}/daily/RubyGem/update-rubygems-dependencies
-          delete-branch: true
-          add-paths: |
-            RubyGem/Gemfile
-            RubyGem/Gemfile.lock
-            README.md
-            RubyGem/README.md
-          commit-message: "[Daily][RubyGem] Update RubyGems dependencies at ${{ env.TIMESTAMP }}"
-          title: "[Daily][RubyGem] Update RubyGems Dependencies"
-          body-path: ${{ runner.temp }}/pr_body.md
+          title-prefix: "[Daily][RubyGem] "
           reviewers: ${{ github.repository_owner }}
           assignees: ${{ github.repository_owner }}

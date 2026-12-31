@@ -1,6 +1,6 @@
-# This workflow updates pip library dependencies every day and opens a pull
-# request when any dependency changes are detected. It runs bump-python from
-# this repository's own sources.
+# This workflow updates pip library dependencies every day and opens a pull request
+# when any dependency changes are detected
+# (see https://github.com/hayat01sh1da/runtime-and-dependency-bump-action).
 
 name: Daily Dependencies Update - PyPI
 
@@ -20,27 +20,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup-python
-      - name: Update pip Library Dependencies
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PYTHONPATH: PyPI/src
-        run: python -m spreen_bump.cli packages --directory PyPI --label PyPI --body "${{ runner.temp }}/pr_body.md"
-      - name: Compute Timestamp
-        run: echo "TIMESTAMP=$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M:%S JST')" >> "$GITHUB_ENV"
-      - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v8
+      - uses: hayat01sh1da/runtime-and-dependency-bump-action@v0.1.0
         with:
-          sign-commits: true
+          language: python
+          command: packages
+          directory: PyPI
+          label: PyPI
+          pull-request: 'true'
           branch: ${{ github.repository_owner }}/daily/PyPI/update-pypi-library-dependencies
-          delete-branch: true
-          add-paths: |
-            PyPI/requirements.txt
-            PyPI/requirements.lock
-            README.md
-            PyPI/README.md
-          commit-message: "[Daily][PyPI] Update PyPI library dependencies at ${{ env.TIMESTAMP }}"
-          title: "[Daily][PyPI] Update PyPI Library Dependencies"
-          body-path: ${{ runner.temp }}/pr_body.md
+          title-prefix: "[Daily][PyPI] "
           reviewers: ${{ github.repository_owner }}
           assignees: ${{ github.repository_owner }}
