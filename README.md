@@ -74,20 +74,19 @@ On your own machine, use a virtual environment or `--skip-toolchain`, which leav
 
 ## 4. GitHub Actions
 
-[Runtime and Dependency Bump](https://github.com/hayat01sh1da/runtime-and-dependency-bump-action) runs the Python and Ruby commands in a workflow and opens the pull request:
+[Runtime and Dependency Bump](https://github.com/hayat01sh1da/runtime-and-dependency-bump-action) runs the commands in a workflow and opens the pull request:
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: hayat01sh1da/runtime-and-dependency-bump-action@v0.1.0
+- uses: hayat01sh1da/runtime-and-dependency-bump-action@v0.2.0
   with:
-    language: ruby # or python
+    language: ruby # or python, nodejs
     command: runtime # or packages
     pull-request: 'true'
 ```
 
 Run `runtime` and `packages` in separate workflows, so that a runtime bump and routine package updates are reviewed separately.  
 This repository's own [daily workflows](./.github/workflows/) are complete examples.  
-The action does not run `bump-node` yet.
 
 To call the commands from your own steps instead, use their step outputs: `changed` for both commands, plus `old` and `new` for `runtime`.  
 `GH_TOKEN` raises the rate limit of the release-notes lookups and is sent to `api.github.com` only.
