@@ -1,0 +1,6 @@
+/**
+ * Bumps what a Node.js project pins — the falcon's stoop, then the preen: moves
+ * the Node.js runtime and the packages to their newest releases and writes a
+ * pull request description that explains every change.
+ */
+export { VERSION } from './version.ts';
