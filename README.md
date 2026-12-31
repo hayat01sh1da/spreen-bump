@@ -65,26 +65,22 @@ On your own machine, use a virtual environment or `--skip-toolchain`, which leav
 
 ## 4. GitHub Actions
 
-Run `runtime` and `packages` in separate workflows, so that a runtime bump and routine package updates are reviewed separately:
+[Runtime and Dependency Bump](https://github.com/hayat01sh1da/runtime-and-dependency-bump-action) runs these commands in a workflow and opens the pull request:
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: ruby/setup-ruby@v1
-- run: gem install spreen-bump
-- id: bump
-  env:
-    GH_TOKEN: ${{ github.token }}
-  run: bump-ruby runtime --body "${{ runner.temp }}/pr_body.md"
-- if: ${{ steps.bump.outputs.changed == 'true' }}
-  uses: peter-evans/create-pull-request@v8
+- uses: hayat01sh1da/runtime-and-dependency-bump-action@v0.1.0
   with:
-    title: "Bump Ruby from ${{ steps.bump.outputs.old }} to ${{ steps.bump.outputs.new }}"
-    body-path: ${{ runner.temp }}/pr_body.md
+    language: ruby # or python
+    command: runtime # or packages
+    pull-request: 'true'
 ```
 
-Step outputs: `changed` for both commands, plus `old` and `new` for `runtime`.  
-`GH_TOKEN` raises the rate limit of the release-notes lookups and is sent to `api.github.com` only.  
+Run `runtime` and `packages` in separate workflows, so that a runtime bump and routine package updates are reviewed separately.  
 This repository's own [daily workflows](./.github/workflows/) are complete examples.
+
+To call the commands from your own steps instead, use their step outputs: `changed` for both commands, plus `old` and `new` for `runtime`.  
+`GH_TOKEN` raises the rate limit of the release-notes lookups and is sent to `api.github.com` only.
 
 ## 5. Development
 
