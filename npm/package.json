@@ -1,6 +1,6 @@
 {
   "name": "spreen-bump",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Update the Node.js version and the packages of a repository, and describe each change.",
   "keywords": [
     "cli",
