@@ -5,4 +5,6 @@
  */
 export { Client } from './client.ts';
 export type { ClientOptions } from './client.ts';
+export { SpreenBumpError } from './error.ts';
+export { Repository } from './repository.ts';
 export { VERSION } from './version.ts';
