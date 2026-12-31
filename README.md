@@ -78,7 +78,7 @@ On your own machine, use a virtual environment or `--skip-toolchain`, which leav
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: hayat01sh1da/runtime-and-dependency-bump-action@v0.2.0
+- uses: hayat01sh1da/runtime-and-dependency-bump-action@v1
   with:
     language: ruby # or python, nodejs
     command: runtime # or packages
