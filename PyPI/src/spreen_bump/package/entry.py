@@ -8,7 +8,7 @@ from .registry import normalize
 _LEVELS = ('Major', 'Minor')
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PackageEntry:
     """An empty version stands for the absence of the library."""
     name: str
@@ -16,12 +16,13 @@ class PackageEntry:
     new: str
 
     @classmethod
-    def between(cls, before: Lockfile,
+    def between(cls, *, before: Lockfile,
                 after: Lockfile) -> list['PackageEntry']:
         """Every difference between two lockfiles, sorted by name."""
         names = {**before.names, **after.names}
-        entries = [cls(names[key], before.versions.get(key, ''),
-                       after.versions.get(key, '')) for key in sorted(names)]
+        entries = [cls(name=names[key], old=before.versions.get(key, ''),
+                       new=after.versions.get(key, ''))
+                   for key in sorted(names)]
         return [entry for entry in entries if entry.old != entry.new]
 
     @property

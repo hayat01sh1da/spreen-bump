@@ -40,7 +40,7 @@ class Repository:
             return None
         return content.decode('utf-8', errors='surrogateescape')
 
-    def write(self, path: str, content: str) -> None:
+    def write(self, *, path: str, content: str) -> None:
         (self.root / path).write_bytes(
             content.encode('utf-8', errors='surrogateescape'))
 

@@ -45,7 +45,7 @@ class Project(Repository):
     def commit(self, files: dict[str, str]) -> None:
         for path, content in files.items():
             (self.root / path).parent.mkdir(parents=True, exist_ok=True)
-            self.write(path, content)
+            self.write(path=path, content=content)
         self.git('add', '--all')
         self.git('-c', 'user.name=test', '-c',
                  'user.email=test@example.invalid', '-c',

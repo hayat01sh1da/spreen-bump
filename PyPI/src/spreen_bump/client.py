@@ -15,7 +15,7 @@ class Client:
     yields an empty result, which only leaves its part of the description
     out."""
 
-    def __init__(self, token: str | None = None, timeout: int = 30) -> None:
+    def __init__(self, *, token: str | None = None, timeout: int = 30) -> None:
         self._token = token or os.environ.get('GH_TOKEN') \
             or os.environ.get('GITHUB_TOKEN') or ''
         self._timeout = timeout

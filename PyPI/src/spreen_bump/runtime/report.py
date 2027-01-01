@@ -7,7 +7,7 @@ from .update import RuntimeUpdate
 
 
 class RuntimeReport:
-    def __init__(self, update: RuntimeUpdate, label: str) -> None:
+    def __init__(self, *, update: RuntimeUpdate, label: str) -> None:
         self.update = update
         self.workflow = f'Daily Runtime Update - {label}'
         self.files = RuntimeFiles(update)
@@ -46,7 +46,7 @@ The bump takes in {self._release_count()}.
         update, files = self.update, self.files
         return f'''## 3. Summary
 
-Python is bumped from {update.old} to {update.new} across {markdown.plural(files.count, 'file')} ({files.breakdown()}), taking in {self._release_count()}.  
+Python is bumped from {update.old} to {update.new} across {markdown.plural(count=files.count, noun='file')} ({files.breakdown()}), taking in {self._release_count()}.  
 {self._series_note()}  
 Please review the release notes and make sure that all CI workflows pass before merging this pull request.  
 '''  # noqa: E501, W291
@@ -59,7 +59,7 @@ Please review the release notes and make sure that all CI workflows pass before 
 '''  # noqa: E501
 
     def _release_count(self) -> str:
-        return markdown.plural(self.releases.count, 'release')
+        return markdown.plural(count=self.releases.count, noun='release')
 
     def _series_note(self) -> str:
         old, new = (version.rpartition('.')[0]

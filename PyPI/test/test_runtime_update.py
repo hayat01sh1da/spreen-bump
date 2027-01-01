@@ -18,7 +18,7 @@ BUILDS = manifest('3.13.9', '3.14.1', '3.14.2', '3.15.0', '3.16.0-alpha.1')
 
 
 def bump(project: Project, responses: dict[str, Any]) -> RuntimeUpdate:
-    update = RuntimeUpdate(project, FakeClient(responses))
+    update = RuntimeUpdate(repository=project, client=FakeClient(responses))
     update.run()
     return update
 
@@ -100,7 +100,7 @@ def test_report_explains_the_bump(project: Project) -> None:
                         'release_date': '2026-03-01T00:00:00Z'}],
         'https://docs.python.org/release/3.15.0/whatsnew/changelog.html':
             page})
-    body = RuntimeReport(update, 'PyPI').render()
+    body = RuntimeReport(update=update, label='PyPI').render()
     assert 'by the Daily Runtime Update - PyPI workflow.  ' in body
     assert '|2026-03-01 |**Includes 1 security fix** |1 |' in body
     assert '- Security: Fix a header injection\n' in body
