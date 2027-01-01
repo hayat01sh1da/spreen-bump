@@ -52,7 +52,7 @@ As a library:
 ```ruby
 require 'spreen_bump' # or require 'spreen-bump'
 
-update = SpreenBump::Runtime::Update.new(SpreenBump::Repository.new('.'), SpreenBump::Client.new)
+update = SpreenBump::Runtime::Update.new(repository: SpreenBump::Repository.new('.'), client: SpreenBump::Client.new)
 update.run
 puts update.old, update.new, update.changes.keys if update.changed?
 ```
