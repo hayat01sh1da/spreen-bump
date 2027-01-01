@@ -96,7 +96,7 @@ module SpreenBump
     # @rbs notes: String
     # @rbs repository: String
     # @rbs return: String
-    def to_markdown(notes, repository)
+    def to_markdown(notes:, repository:)
       lines  = squeeze(without_layout(notes))
       kept   = defuse_all(lines.take(MAX_LINES), repository)
       closed = kept + closing_lines(kept)

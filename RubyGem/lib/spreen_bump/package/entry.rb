@@ -19,24 +19,24 @@ module SpreenBump
       # @rbs before: Lockfile
       # @rbs after: Lockfile
       # @rbs return: Array[Entry]
-      def self.between(before, after)
+      def self.between(before:, after:)
         locks = [before, after]
         names = locks.flat_map { |lock| [*lock.versions.keys, *lock.requirements.keys] } | ['bundler']
         names.sort_by { |name| [name.downcase, name] }.filter_map do |name|
-          versions = locks.map { |lock| version_in(lock, name) }
-          next build(name, versions) unless versions.uniq.one?
+          versions = locks.map { |lock| version_in(lock:, name:) }
+          next build(name:, versions:) unless versions.uniq.one?
 
           # No version change: the DEPENDENCIES section may still have caught up
           # with the Gemfile.
           requirements = locks.map { |lock| lock.requirements.fetch(name, '') }
-          build(name, requirements, requirement: true) unless requirements.uniq.one?
+          build(name:, versions: requirements, requirement: true) unless requirements.uniq.one?
         end
       end
 
       # @rbs lock: Lockfile
       # @rbs name: String
       # @rbs return: String
-      def self.version_in(lock, name)
+      def self.version_in(lock:, name:)
         name == 'bundler' ? lock.bundler.to_s : lock.versions.fetch(name, '')
       end
 
@@ -44,7 +44,7 @@ module SpreenBump
       # @rbs versions: Array[String]
       # @rbs requirement: bool
       # @rbs return: Entry
-      def self.build(name, versions, requirement: false)
+      def self.build(name:, versions:, requirement: false)
         new(name:, old: versions.first.to_s, new: versions.last.to_s, requirement:)
       end
 

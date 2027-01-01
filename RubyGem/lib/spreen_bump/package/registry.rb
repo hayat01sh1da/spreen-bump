@@ -61,7 +61,7 @@ module SpreenBump
       # @rbs old: String
       # @rbs new: String
       # @rbs return: Hash[String, String]
-      def releases_between(name, old, new)
+      def releases_between(name:, old:, new:)
         low  = Gem::Version.new(old)
         high = Gem::Version.new(new)
         found = published(name).select do |version, _|
@@ -77,7 +77,7 @@ module SpreenBump
       # @rbs name: String
       # @rbs version: String
       # @rbs return: Release?
-      def github_release(repository, name, version)
+      def github_release(repository:, name:, version:)
         releases = client.github("repos/#{repository}/releases?per_page=100")
         return unless releases.is_a?(Array)
 

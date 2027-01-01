@@ -63,11 +63,10 @@ class RuntimeUpdateTest < RepositoryTest
     commit('.ruby-version' => "4.0.1\n", 'README.md' => "## 1. Environment\n\n- Ruby 4.0.1\n")
     notes = "## Changes\n\n* [Bug #1: Crash in GC - Ruby - Ruby Issue Tracking System](https://bugs.test/1)\n" \
             "* [Feature #2: Faster hashes - Ruby - Ruby Issue Tracking System](https://bugs.test/2)\nCVE-2026-1\n"
-    body  = SpreenBump::Runtime::Report.new(
-      bump(**BUILDS, SpreenBump::Runtime::Releases::DATES_URL => "- version: 4.0.2\n  date: 2026-03-01\n",
-                     'https://api.github.com/repos/ruby/ruby/releases/tags/v4.0.2' =>
-                       { tag_name: 'v4.0.2', html_url: 'https://r.test', body: notes }), 'RubyGem'
-    ).render
+    update = bump(**BUILDS, SpreenBump::Runtime::Releases::DATES_URL => "- version: 4.0.2\n  date: 2026-03-01\n",
+                            'https://api.github.com/repos/ruby/ruby/releases/tags/v4.0.2' =>
+                      { tag_name: 'v4.0.2', html_url: 'https://r.test', body: notes })
+    body   = SpreenBump::Runtime::Report.new(update:, label: 'RubyGem').render
 
     assert_includes(body, 'automatically by the Daily Runtime Update - RubyGem workflow.  ')
     assert_includes(body, '|[4.0.2](https://r.test) |2026-03-01 |**Security release** (CVE-2026-1) |2 |')
@@ -83,6 +82,6 @@ class RuntimeUpdateTest < RepositoryTest
   # @rbs responses: Hash[String, untyped]
   # @rbs return: SpreenBump::Runtime::Update
   def bump(responses = BUILDS)
-    SpreenBump::Runtime::Update.new(repository, FakeClient.new(responses)).tap(&:run)
+    SpreenBump::Runtime::Update.new(repository:, client: FakeClient.new(responses)).tap(&:run)
   end
 end

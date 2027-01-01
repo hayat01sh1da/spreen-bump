@@ -11,7 +11,7 @@ module SpreenBump
       # @rbs registry: Registry
       # @rbs kind: String
       # @rbs return: void
-      def initialize: (Entry entry, Registry registry, String kind) -> void
+      def initialize: (entry: Entry, registry: Registry, kind: String) -> void
 
       # @rbs detailed: bool
       # @rbs return: Array[String]

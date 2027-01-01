@@ -13,7 +13,7 @@ module SpreenBump
       # @rbs direct: Array[String]
       # @rbs requirers: Hash[String, Array[String]]
       # @rbs return: void
-      def initialize: (Array[Entry] entries, Array[String] direct, Hash[String, Array[String]] requirers) -> void
+      def initialize: (entries: Array[Entry], direct: Array[String], requirers: Hash[String, Array[String]]) -> void
 
       # Empty when no updated gem is transitive, or when there are too many.
       # @rbs return: String

@@ -12,7 +12,7 @@ module SpreenBump
       # @rbs registry: Registry
       # @rbs kind: String
       # @rbs return: void
-      def initialize(entry, registry, kind)
+      def initialize(entry:, registry:, kind:)
         @entry    = entry
         @registry = registry
         @kind     = kind
@@ -35,7 +35,7 @@ module SpreenBump
 
         quoted = releases.values.map do |release|
           date = " (#{release.date})" unless release.date.empty?
-          "**[#{release.tag}](#{release.url})**#{date}\n\n#{ReleaseNotes.to_markdown(release.body, repository)}"
+          "**[#{release.tag}](#{release.url})**#{date}\n\n#{ReleaseNotes.to_markdown(notes: release.body, repository:)}"
         end
         "<details>\n<summary><code>#{entry.name}</code> #{entry.old.empty? ? 'none' : entry.old} → #{entry.new}" \
           "</summary>\n\n#{quoted.join("\n")}\n</details>\n"
@@ -68,7 +68,7 @@ module SpreenBump
         @versions ||= if entry.old.empty?
                         { entry.new => '' }
                       else
-                        registry.releases_between(entry.name, entry.old, entry.new)
+                        registry.releases_between(name: entry.name, old: entry.old, new: entry.new)
                       end
       end
 
@@ -76,7 +76,7 @@ module SpreenBump
       # @rbs return: Hash[String, Registry::Release]
       def releases
         @releases ||= versions.keys.last(MAX_RELEASES).reverse.filter_map do |version|
-          release = registry.github_release(repository, entry.name, version) unless repository.empty?
+          release = registry.github_release(repository:, name: entry.name, version:) unless repository.empty?
           [version, release] if release
         end.to_h
       end
@@ -95,7 +95,7 @@ module SpreenBump
         shown = dated.length > 4 ? "#{dated.first} … #{dated.last}" : dated.join(', ')
         return "**Release:** #{shown}." if entry.old.empty?
 
-        "**Includes #{Markdown.plural(dated.length, 'release')}:** #{shown}."
+        "**Includes #{Markdown.plural(count: dated.length, noun: 'release')}:** #{shown}."
       end
 
       # @rbs return: Array[String]
@@ -131,7 +131,7 @@ module SpreenBump
       # @rbs release: Registry::Release
       # @rbs return: String
       def compare_link(release)
-        previous = registry.github_release(repository, entry.name, entry.old)
+        previous = registry.github_release(repository:, name: entry.name, version: entry.old)
         span     = "#{previous&.tag || release.tag.sub(entry.new, entry.old)}...#{release.tag}"
         "[Compare `#{span}`](https://github.com/#{repository}/compare/#{span})"
       end

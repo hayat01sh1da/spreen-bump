@@ -26,7 +26,7 @@ class CLITest < RepositoryTest
 
   def test_report_only_writes_the_body_and_the_outputs
     commit('Gemfile' => "gem 'rake', '~> 13.0.0'\n", 'Gemfile.lock' => LOCK)
-    repository.write('Gemfile.lock', LOCK.sub('13.0.0', '13.1.0'))
+    repository.write(path: 'Gemfile.lock', content: LOCK.sub('13.0.0', '13.1.0'))
     outputs = File.join(root, 'outputs')
     ENV['GITHUB_OUTPUT'] = outputs
     status, out, = with_stub(SpreenBump::Client, :new, FakeClient.new) do

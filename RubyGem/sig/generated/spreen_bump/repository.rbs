@@ -32,7 +32,7 @@ module SpreenBump
     # @rbs path: String
     # @rbs content: String
     # @rbs return: void
-    def write: (String path, String content) -> void
+    def write: (path: String, content: String) -> void
 
     private
 

@@ -64,7 +64,7 @@ module SpreenBump
     # @rbs notes: String
     # @rbs repository: String
     # @rbs return: String
-    def self?.to_markdown: (String notes, String repository) -> String
+    def self?.to_markdown: (notes: String, repository: String) -> String
 
     # Sponsor banners and other layout HTML carry nothing to review. Code
     # fences are passed through as they are.

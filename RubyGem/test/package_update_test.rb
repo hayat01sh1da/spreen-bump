@@ -38,7 +38,7 @@ class PackageUpdateTest < RepositoryTest
     super
     commit('app/Gemfile' => GEMFILE, 'app/Gemfile.lock' => LOCK, 'app/README.md' => README,
            'other/README.md' => README)
-    @update = SpreenBump::Package::Update.new(repository, 'app')
+    @update = SpreenBump::Package::Update.new(repository:, directory: 'app')
   end
 
   def test_relaxes_pins_to_the_major_version
@@ -77,16 +77,16 @@ class PackageUpdateTest < RepositoryTest
 
   def test_directory_must_hold_a_bundle_inside_the_repository
     ['..', '/tmp', 'other'].each do |directory|
-      assert_raises(SpreenBump::Error) { SpreenBump::Package::Update.new(repository, directory) }
+      assert_raises(SpreenBump::Error) { SpreenBump::Package::Update.new(repository:, directory:) }
     end
   end
 
   def test_report_explains_every_change
     changes = { 'rails (8.1.3.1)' => 'rails (8.2.0)', '1.18.0-x86' => '1.18.1-x86',
                 "racc (1.8.0)\n" => "racc (2.0.0)\n", 'steep (~> 0.9.2)' => 'steep (~> 0.9)' }
-    repository.write('app/Gemfile.lock', changes.reduce(LOCK) { |lock, (old, new)| lock.sub(old, new) })
+    repository.write(path: 'app/Gemfile.lock', content: changes.reduce(LOCK) { |lock, (old, new)| lock.sub(old, new) })
     registry = SpreenBump::Package::Registry.new(FakeClient.new(rails_responses))
-    body = SpreenBump::Package::Report.new(update, registry, 'Rails').render
+    body = SpreenBump::Package::Report.new(update:, registry:, label: 'Rails').render
 
     assert_includes(body, '|[`nokogiri`](https://rubygems.org/gems/nokogiri) |`1.18.0` |`1.18.1` |' \
                           '**Patch-level update.** Transitive dependency, required by `rails`.')
@@ -102,7 +102,8 @@ class PackageUpdateTest < RepositoryTest
   end
 
   def test_report_without_changes
-    body = SpreenBump::Package::Report.new(update, SpreenBump::Package::Registry.new(FakeClient.new), 'Rails').render
+    body = SpreenBump::Package::Report.new(update:, registry: SpreenBump::Package::Registry.new(FakeClient.new),
+                                           label: 'Rails').render
 
     assert_includes(body, 'No dependency changes detected')
     refute_includes(body, 'mermaid')

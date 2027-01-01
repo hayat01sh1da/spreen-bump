@@ -60,12 +60,12 @@ module SpreenBump
 
     # @rbs return: void
     def bump_runtime
-      update = Runtime::Update.new(Repository.new, Client.new)
+      update = Runtime::Update.new(repository: Repository.new, client: Client.new)
       update.run
       update.notices.each { |notice| puts "::notice::#{notice}" }
       if update.changed?
         puts("Bumped Ruby #{update.old} -> #{update.new} in:", update.changes.keys.map { |path| "  #{path}" })
-        write_body { Runtime::Report.new(update, label).render }
+        write_body { Runtime::Report.new(update:, label:).render }
       else
         puts "No newer Ruby release to bump #{update.old} to."
       end
@@ -74,10 +74,10 @@ module SpreenBump
 
     # @rbs return: void
     def update_packages
-      update = Package::Update.new(Repository.new, directory)
+      update = Package::Update.new(repository: Repository.new, directory:)
       update.run(skip_toolchain:) unless report_only
       update.mirrored.each { |path| puts "Mirrored the updated versions to #{path}" }
-      write_body { Package::Report.new(update, Package::Registry.new(Client.new), label).render }
+      write_body { Package::Report.new(update:, registry: Package::Registry.new(Client.new), label:).render }
       puts update.changed? ? "Updated #{update.lockfile}." : 'No dependency changes detected.'
       write_outputs(changed: update.changed? || update.mirrored.any?)
     end

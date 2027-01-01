@@ -22,7 +22,7 @@ module SpreenBump
       # @rbs direct: Array[String]
       # @rbs requirers: Hash[String, Array[String]]
       # @rbs return: void
-      def initialize(entries, direct, requirers)
+      def initialize(entries:, direct:, requirers:)
         @entries   = entries
         @direct    = direct
         @requirers = requirers
