@@ -80,5 +80,5 @@ $ bundle exec steep check
 
 ```command
 $ gem build spreen-bump.gemspec
-$ gem install ./spreen-bump-1.0.0.gem
+$ gem install ./spreen-bump-2.0.0.gem
 ```

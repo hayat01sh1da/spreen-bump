@@ -80,7 +80,7 @@ $ pnpm typecheck
 
 ```command
 $ pnpm pack
-$ npm install --global ./spreen-bump-1.0.0.tgz
+$ npm install --global ./spreen-bump-2.0.0.tgz
 ```
 
 Releases are tagged `npm-vX.Y.Z`; update [CHANGELOG.md](https://github.com/hayat01sh1da/spreen-bump/blob/master/CHANGELOG.md) with every release.
