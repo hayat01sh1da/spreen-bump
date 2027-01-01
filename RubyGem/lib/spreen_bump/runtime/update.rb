@@ -36,7 +36,7 @@ module SpreenBump
       # @rbs repository: Repository
       # @rbs client: Client
       # @rbs return: void
-      def initialize(repository, client)
+      def initialize(repository:, client:)
         @repository = repository
         @client     = client
         @old        = pinned_version
@@ -154,7 +154,7 @@ module SpreenBump
         after  = before.map { |line| File.basename(path) == VERSION_FILE ? replace_pin(line) : replace_version(line) }
         return if before == after
 
-        repository.write(path, after.join("\n"))
+        repository.write(path:, content: after.join("\n"))
         changes[path] = before.zip(after).each_with_index.filter_map do |(was, now), index|
           Change.new(line: index + 1, before: was, after: now.to_s) unless was == now
         end

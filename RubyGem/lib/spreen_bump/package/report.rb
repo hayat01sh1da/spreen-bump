@@ -21,13 +21,13 @@ module SpreenBump
       # @rbs registry: Registry
       # @rbs label: String
       # @rbs return: void
-      def initialize(update, registry, label)
+      def initialize(update:, registry:, label:)
         @update    = update
         @registry  = registry
         @workflow  = "Daily Dependencies Update - #{label}"
         @direct    = update.declared
         @requirers = update.locked.requirers
-        @entries   = Entry.between(update.previously_locked, update.locked)
+        @entries   = Entry.between(before: update.previously_locked, after: update.locked)
       end
 
       # @rbs return: String
@@ -61,7 +61,7 @@ module SpreenBump
         <<~MARKDOWN
           ## 3. Summary
 
-          #{Markdown.plural(entries.length, 'gem change')} in `#{update.lockfile}`.\u0020\u0020
+          #{Markdown.plural(count: entries.length, noun: 'gem change')} in `#{update.lockfile}`.\u0020\u0020
           Major upgrades stay manual.\u0020\u0020
           Please make sure that all CI workflows pass before merging this pull request.\u0020\u0020
 
@@ -74,14 +74,14 @@ module SpreenBump
 
       # @rbs return: Hash[Entry, Row]
       def rows
-        @rows ||= entries.to_h { |entry| [entry, Row.new(entry, registry, kind(entry))] }
+        @rows ||= entries.to_h { |entry| [entry, Row.new(entry:, registry:, kind: kind(entry))] }
       end
 
       # @rbs return: String
       def table
         cells = rows.values.each_with_index.map { |row, index| row.cells(detailed: index < LOOKUP_LIMIT) }
         cells = [['', '', '', 'No dependency changes detected']] if cells.empty?
-        Markdown.table(['Gems', 'Before', 'After', 'Changes & Differences'], cells)
+        Markdown.table(headings: ['Gems', 'Before', 'After', 'Changes & Differences'], rows: cells)
       end
 
       # @rbs entry: Entry
@@ -110,7 +110,7 @@ module SpreenBump
 
       # @rbs return: String
       def graph
-        flowchart = Graph.new(entries, direct, requirers).render
+        flowchart = Graph.new(entries:, direct:, requirers:).render
         return '' if flowchart.empty?
 
         <<~MARKDOWN
@@ -127,8 +127,9 @@ module SpreenBump
 
         tally  = entries.map(&:style).tally
         counts = TITLES.select { |style, _| tally.key?(style) } #: Hash[String, String]
+        bars   = counts.map { |style, title| [title, tally.fetch(style)] } #: Array[[String, Integer]]
         "**Updates by semver level**: #{entries.length} changed gems.  \n\n" \
-          "#{Markdown.mermaid(Markdown.bar_chart(counts.map { |style, title| [title, tally.fetch(style)] }, 'Gems'))}"
+          "#{Markdown.mermaid(Markdown.bar_chart(counts: bars, unit: 'Gems'))}"
       end
 
       # The full notes of the declared dependencies, while the budget lasts.

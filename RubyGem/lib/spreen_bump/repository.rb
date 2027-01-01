@@ -50,7 +50,7 @@ module SpreenBump
     # @rbs path: String
     # @rbs content: String
     # @rbs return: void
-    def write(path, content)
+    def write(path:, content:)
       File.binwrite(File.join(root, path), content)
     end
 

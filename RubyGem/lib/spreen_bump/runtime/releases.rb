@@ -91,7 +91,7 @@ module SpreenBump
         rows = releases.map do |release|
           ["[#{release.version}](#{release.url})", release.date, kind(release), release.entries.length.to_s]
         end
-        Markdown.table(['Release', 'Date', 'Kind', 'Listed changes'], rows)
+        Markdown.table(headings: ['Release', 'Date', 'Kind', 'Listed changes'], rows:)
       end
 
       # @rbs release: Release
@@ -124,7 +124,7 @@ module SpreenBump
         return '' if counts.length < 2
 
         ranked = counts.sort_by { |title, count| [-count, title] }
-        "Changes by kind:\n\n#{Markdown.mermaid(Markdown.bar_chart(ranked, 'Changes', horizontal: true))}"
+        "Changes by kind:\n\n#{Markdown.mermaid(Markdown.bar_chart(counts: ranked, unit: 'Changes', horizontal: true))}"
       end
 
       # @rbs entry: String
@@ -137,7 +137,7 @@ module SpreenBump
       def notes
         quoted = releases.reject { |release| release.body.empty? }.map do |release|
           "**[#{release.version}](#{release.url})** (#{release.date})\n\n" \
-            "#{ReleaseNotes.to_markdown(release.body, 'ruby/ruby')}"
+            "#{ReleaseNotes.to_markdown(notes: release.body, repository: 'ruby/ruby')}"
         end
         return '' if quoted.empty?
 

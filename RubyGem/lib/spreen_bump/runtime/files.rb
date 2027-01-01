@@ -32,13 +32,16 @@ module SpreenBump
       # "2 version pins, 1 lockfile"
       # @rbs return: String
       def breakdown
-        categories.map { |category, paths| Markdown.plural(paths.length, NOUNS.fetch(category)) }.join(', ')
+        counts = categories.map do |category, paths|
+          Markdown.plural(count: paths.length, noun: NOUNS.fetch(category))
+        end
+        counts.join(', ')
       end
 
       # @rbs return: String
       def table
         rows = update.changes.map { |path, changes| row(path, changes) }
-        Markdown.table(['Files', 'Before', 'After', 'Changes & Differences'], rows)
+        Markdown.table(headings: ['Files', 'Before', 'After', 'Changes & Differences'], rows:)
       end
 
       # The bump fanning out to every copy, grouped by what the copy controls.

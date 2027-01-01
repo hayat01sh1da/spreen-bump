@@ -23,7 +23,7 @@ module SpreenBump
       # @rbs repository: Repository
       # @rbs directory: String
       # @rbs return: void
-      def initialize(repository, directory = '.')
+      def initialize(repository:, directory: '.')
         @repository = repository
         @directory  = Pathname.new(directory).cleanpath
         if @directory.absolute? || @directory.each_filename.include?('..')
@@ -98,7 +98,7 @@ module SpreenBump
           updated = mirror(path, content, current)
           next if updated == content
 
-          repository.write(path, updated)
+          repository.write(path:, content: updated)
           mirrored << path
         end
       end
@@ -118,7 +118,7 @@ module SpreenBump
       # @rbs return: void
       def rewrite_pins(&)
         content = repository.read(manifest).to_s
-        repository.write(manifest, content.gsub(PIN) do
+        repository.write(path: manifest, content: content.gsub(PIN) do
           lead    = ::Regexp.last_match(1)
           name    = ::Regexp.last_match(3).to_s
           quote   = ::Regexp.last_match(4)
@@ -132,11 +132,15 @@ module SpreenBump
       # @rbs current: Lockfile
       # @rbs return: String
       def mirror(path, content, current)
-        content = Documents.mirror_environment(content, current.versions) if File.basename(path) == 'README.md'
+        if File.basename(path) == 'README.md'
+          content = Documents.mirror_environment(content:, versions: current.versions)
+        end
         bundler = current.bundler
         return content if bundler.nil?
 
-        MANAGER_LABELS.reduce(content) { |text, label| Documents.mirror_manager(text, label, bundler) }
+        MANAGER_LABELS.reduce(content) do |text, label|
+          Documents.mirror_manager(content: text, label:, version: bundler)
+        end
       end
 
       # The files in the application's directory and in every directory above it,
@@ -166,7 +170,7 @@ module SpreenBump
         yield
         finished = true
       ensure
-        originals&.each { |path, content| repository.write(path, content) } unless finished
+        originals&.each { |path, content| repository.write(path:, content:) } unless finished
       end
 
       # Runs outside the bundle this tool may itself be running in.

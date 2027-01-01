@@ -53,7 +53,7 @@ module SpreenBump
       # @rbs repository: Repository
       # @rbs client: Client
       # @rbs return: void
-      def initialize: (Repository repository, Client client) -> void
+      def initialize: (repository: Repository, client: Client) -> void
 
       # @rbs return: void
       def run: () -> void

@@ -9,7 +9,7 @@ module SpreenBump
     # @rbs headings: Array[String]
     # @rbs rows: Array[Array[String]]
     # @rbs return: String
-    def table(headings, rows)
+    def table(headings:, rows:)
       lines = [headings, *rows].map { |cells| "|#{cells.join(' |')} |\n" }
       lines.insert(1, "|#{':-|' * headings.length}\n").join
     end
@@ -33,7 +33,7 @@ module SpreenBump
     # @rbs count: Integer
     # @rbs noun: String
     # @rbs return: String
-    def plural(count, noun)
+    def plural(count:, noun:)
       "#{count} #{noun}#{'s' unless count == 1}"
     end
 
@@ -41,7 +41,7 @@ module SpreenBump
     # @rbs unit: String
     # @rbs horizontal: bool
     # @rbs return: String
-    def bar_chart(counts, unit, horizontal: false)
+    def bar_chart(counts:, unit:, horizontal: false)
       <<~CHART
         xychart-beta#{' horizontal' if horizontal}
           x-axis [#{counts.map { |label, _| %("#{label.delete('"')}") }.join(', ')}]

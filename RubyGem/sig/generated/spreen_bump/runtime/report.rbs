@@ -7,7 +7,7 @@ module SpreenBump
       # @rbs update: Update
       # @rbs label: String
       # @rbs return: void
-      def initialize: (Update update, String label) -> void
+      def initialize: (update: Update, label: String) -> void
 
       # @rbs return: String
       def render: () -> String

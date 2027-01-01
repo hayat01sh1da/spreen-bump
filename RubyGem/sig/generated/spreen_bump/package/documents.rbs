@@ -15,7 +15,7 @@ module SpreenBump
       # @rbs label: String
       # @rbs version: String
       # @rbs return: String
-      def self?.mirror_manager: (String content, String label, String version) -> String
+      def self?.mirror_manager: (content: String, label: String, version: String) -> String
 
       # Rewrites the gem bullets of the Environment sections only, because a gem
       # name is likelier than a package manager's to turn up in prose or in
@@ -23,7 +23,7 @@ module SpreenBump
       # @rbs content: String
       # @rbs versions: Hash[String, String]
       # @rbs return: String
-      def self?.mirror_environment: (String content, Hash[String, String] versions) -> String
+      def self?.mirror_environment: (content: String, versions: Hash[String, String]) -> String
 
       # @rbs line: String
       # @rbs known: Hash[String, String]

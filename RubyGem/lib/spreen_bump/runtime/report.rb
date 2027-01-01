@@ -8,7 +8,7 @@ module SpreenBump
       # @rbs update: Update
       # @rbs label: String
       # @rbs return: void
-      def initialize(update, label)
+      def initialize(update:, label:)
         @update   = update
         @workflow = "Daily Runtime Update - #{label}"
         @files    = Files.new(update)
@@ -63,7 +63,7 @@ module SpreenBump
         <<~MARKDOWN
           ## 3. Summary
 
-          Ruby is bumped from #{update.old} to #{update.new} across #{Markdown.plural(files.count, 'file')} (#{files.breakdown}), taking in #{release_count}.\u0020\u0020
+          Ruby is bumped from #{update.old} to #{update.new} across #{Markdown.plural(count: files.count, noun: 'file')} (#{files.breakdown}), taking in #{release_count}.\u0020\u0020
           #{series_note}\u0020\u0020
           Please review the release notes and make sure that all CI workflows pass before merging this pull request.\u0020\u0020
         MARKDOWN
@@ -80,7 +80,7 @@ module SpreenBump
 
       # @rbs return: String
       def release_count
-        Markdown.plural(releases.count, 'release')
+        Markdown.plural(count: releases.count, noun: 'release')
       end
 
       # @rbs return: String

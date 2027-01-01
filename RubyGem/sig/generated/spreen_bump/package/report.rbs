@@ -14,7 +14,7 @@ module SpreenBump
       # @rbs registry: Registry
       # @rbs label: String
       # @rbs return: void
-      def initialize: (Update update, Registry registry, String label) -> void
+      def initialize: (update: Update, registry: Registry, label: String) -> void
 
       # @rbs return: String
       def render: () -> String

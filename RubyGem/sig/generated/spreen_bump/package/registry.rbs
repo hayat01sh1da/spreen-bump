@@ -53,7 +53,7 @@ module SpreenBump
       # @rbs old: String
       # @rbs new: String
       # @rbs return: Hash[String, String]
-      def releases_between: (String name, String old, String new) -> Hash[String, String]
+      def releases_between: (name: String, old: String, new: String) -> Hash[String, String]
 
       # Tags come in many shapes (v1.2.3, 1.2.3, rubocop-v1.2.3), so any tag that
       # ends in the version matches, preferring one that names the gem.
@@ -61,7 +61,7 @@ module SpreenBump
       # @rbs name: String
       # @rbs version: String
       # @rbs return: Release?
-      def github_release: (String repository, String name, String version) -> Release?
+      def github_release: (repository: String, name: String, version: String) -> Release?
 
       private
 

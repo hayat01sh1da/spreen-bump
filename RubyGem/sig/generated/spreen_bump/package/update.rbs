@@ -21,7 +21,7 @@ module SpreenBump
       # @rbs repository: Repository
       # @rbs directory: String
       # @rbs return: void
-      def initialize: (Repository repository, ?String directory) -> void
+      def initialize: (repository: Repository, ?directory: String) -> void
 
       # @rbs skip_toolchain: bool
       # @rbs return: void

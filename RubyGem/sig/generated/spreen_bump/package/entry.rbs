@@ -28,18 +28,18 @@ module SpreenBump
       # @rbs before: Lockfile
       # @rbs after: Lockfile
       # @rbs return: Array[Entry]
-      def self.between: (Lockfile before, Lockfile after) -> Array[Entry]
+      def self.between: (before: Lockfile, after: Lockfile) -> Array[Entry]
 
       # @rbs lock: Lockfile
       # @rbs name: String
       # @rbs return: String
-      def self.version_in: (Lockfile lock, String name) -> String
+      def self.version_in: (lock: Lockfile, name: String) -> String
 
       # @rbs name: String
       # @rbs versions: Array[String]
       # @rbs requirement: bool
       # @rbs return: Entry
-      def self.build: (String name, Array[String] versions, ?requirement: bool) -> Entry
+      def self.build: (name: String, versions: Array[String], ?requirement: bool) -> Entry
 
       # @rbs return: String
       def what: () -> String

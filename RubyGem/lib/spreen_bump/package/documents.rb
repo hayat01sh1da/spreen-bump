@@ -18,7 +18,7 @@ module SpreenBump
       # @rbs label: String
       # @rbs version: String
       # @rbs return: String
-      def mirror_manager(content, label, version)
+      def mirror_manager(content:, label:, version:)
         bullets = content.gsub(/^([ \t]*[-*][ \t]+#{label}[ \t]+v?)#{VERSION}(?=[ \t\r]*$)/) do
           "#{::Regexp.last_match(1)}#{version}"
         end
@@ -35,7 +35,7 @@ module SpreenBump
       # @rbs content: String
       # @rbs versions: Hash[String, String]
       # @rbs return: String
-      def mirror_environment(content, versions)
+      def mirror_environment(content:, versions:)
         known  = versions.transform_keys(&:downcase)
         inside = false
         content.split("\n", -1).map do |line|
