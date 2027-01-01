@@ -14,7 +14,7 @@ export class Lockfile {
   /** The names of the dependencies package.json declares. */
   readonly declared: string[];
 
-  constructor(lockfile: string, manifest: string) {
+  constructor({ lockfile, manifest }: { lockfile: string; manifest: string }) {
     const fields = parse(manifest);
     this.manager = /^pnpm@([^+]+)/.exec(text(fields.packageManager))?.[1] ?? '';
     this.declared = ['dependencies', 'devDependencies', 'optionalDependencies']

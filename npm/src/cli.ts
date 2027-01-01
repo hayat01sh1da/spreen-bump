@@ -13,6 +13,8 @@ import { isSystemError } from './system-error.ts';
 import { VERSION } from './version.ts';
 
 export interface CLIOptions extends Streams {
+  /** The arguments after the name of the command. */
+  argv: readonly string[];
   client: Client;
 }
 
@@ -34,12 +36,12 @@ export class CLI {
   #text = '';
 
   /** Returns the exit status. */
-  static start(argv: readonly string[] = process.argv.slice(2), options: Partial<CLIOptions> = {}): Promise<number> {
-    return new CLI(argv, options).run();
+  static start(options: Partial<CLIOptions> = {}): Promise<number> {
+    return new CLI(options).run();
   }
 
-  constructor(argv: readonly string[], options: Partial<CLIOptions> = {}) {
-    this.#argv = argv;
+  constructor(options: Partial<CLIOptions> = {}) {
+    this.#argv = options.argv ?? process.argv.slice(2);
     this.#client = options.client ?? new Client();
     this.#streams = { stdout: options.stdout ?? process.stdout, stderr: options.stderr ?? process.stderr };
     this.#parser = this.#createParser();
@@ -70,14 +72,14 @@ export class CLI {
   }
 
   async #bumpRuntime(): Promise<void> {
-    const update = new RuntimeUpdate(new Repository(), this.#client);
+    const update = new RuntimeUpdate({ repository: new Repository(), client: this.#client });
     await update.run();
     for (const notice of update.notices) this.#print(`::notice::${notice}\n`);
     const [old, now] = [update.spell(update.old), update.spell(update.new)];
     if (update.isChanged) {
       const paths = [...update.changes.keys()].map((path) => `  ${path}\n`);
       this.#print(`Bumped Node.js ${old} -> ${now} in:\n${paths.join('')}`);
-      if (this.#body) writeFileSync(this.#body, await renderRuntimeReport(update, this.#label));
+      if (this.#body) writeFileSync(this.#body, await renderRuntimeReport({ update, label: this.#label }));
     } else {
       this.#print(`No newer Node.js release to bump ${old} to.\n`);
     }
@@ -85,11 +87,14 @@ export class CLI {
   }
 
   async #updatePackages(): Promise<void> {
-    const update = new PackageUpdate(new Repository(), { directory: this.#directory, io: this.#streams.stdout });
+    const update = new PackageUpdate({
+      repository: new Repository(), directory: this.#directory, io: this.#streams.stdout,
+    });
     if (!this.#reportOnly) update.run({ skipToolchain: this.#skipToolchain });
     for (const path of update.mirrored) this.#print(`Mirrored the updated versions to ${path}\n`);
     if (this.#body) {
-      writeFileSync(this.#body, await renderPackageReport(update, new Registry(this.#client), this.#label));
+      const registry = new Registry(this.#client);
+      writeFileSync(this.#body, await renderPackageReport({ update, registry, label: this.#label }));
     }
     this.#print(update.isChanged ? `Updated ${update.lockfile}.\n` : 'No dependency changes detected.\n');
     writeOutputs({ changed: update.isChanged || update.mirrored.length > 0 });
@@ -102,19 +107,41 @@ export class CLI {
   #createParser(): OptionParser {
     const parser = new OptionParser(`Usage: bump-node (${[...this.#commands.keys()].join(' | ')}) [options]`);
     return parser
-      .on('--body PATH', 'Write the pull request description to PATH', (value) => { this.#body = value; })
-      .on('--label LABEL', 'Ecosystem in the workflow name the description quotes (default: Node.js)', (value) => {
-        this.#label = value;
+      .on({
+        flag: '--body PATH',
+        description: 'Write the pull request description to PATH',
+        handler: (value) => { this.#body = value; },
       })
-      .on('--directory DIR', 'packages: directory that holds package.json (default: .)', (value) => {
-        this.#directory = value;
+      .on({
+        flag: '--label LABEL',
+        description: 'Ecosystem in the workflow name the description quotes (default: Node.js)',
+        handler: (value) => { this.#label = value; },
       })
-      .on('--skip-toolchain', 'packages: leave pnpm as installed', () => { this.#skipToolchain = true; })
-      .on('--report-only', 'packages: only describe the changes already in the working tree', () => {
-        this.#reportOnly = true;
+      .on({
+        flag: '--directory DIR',
+        description: 'packages: directory that holds package.json (default: .)',
+        handler: (value) => { this.#directory = value; },
       })
-      .on('--version', 'Print the version', () => { this.#text = `${VERSION}\n`; })
-      .on('-h, --help', 'Print this help', () => { this.#text = parser.toString(); });
+      .on({
+        flag: '--skip-toolchain',
+        description: 'packages: leave pnpm as installed',
+        handler: () => { this.#skipToolchain = true; },
+      })
+      .on({
+        flag: '--report-only',
+        description: 'packages: only describe the changes already in the working tree',
+        handler: () => { this.#reportOnly = true; },
+      })
+      .on({
+        flag: '--version',
+        description: 'Print the version',
+        handler: () => { this.#text = `${VERSION}\n`; },
+      })
+      .on({
+        flag: '-h, --help',
+        description: 'Print this help',
+        handler: () => { this.#text = parser.toString(); },
+      });
   }
 }
 

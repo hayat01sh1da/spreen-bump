@@ -15,7 +15,7 @@ test('files are listed the way git sees them', () => {
 
 test('the committed content stays readable after a change', () => {
   workspace.commit({ 'a.txt': 'old' });
-  workspace.repository.write('a.txt', 'new');
+  workspace.repository.write({ path: 'a.txt', content: 'new' });
 
   assert.equal(workspace.repository.committed('a.txt'), 'old');
   assert.equal(workspace.repository.read('a.txt'), 'new');

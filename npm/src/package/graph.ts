@@ -22,7 +22,9 @@ type Edge = readonly [from: string, to: string];
  * package it pulls in, along the shortest path through the pnpm-lock.yaml.
  * Empty when no updated package is transitive, or when there are too many.
  */
-export function renderGraph(entries: readonly Entry[], { declared, requirers }: Lockfile): string {
+export function renderGraph({ entries, lockfile: { declared, requirers } }: {
+  entries: readonly Entry[]; lockfile: Lockfile;
+}): string {
   const nodes = new Map(entries.flatMap((entry) => entry.names.map((name) => [name, entry.label] as const)));
   const label = (name: string): string => nodes.get(name) ?? name;
   const transitive = entries.filter((entry) => entry.new && !entry.isRequirement).flatMap(({ names }) => names)

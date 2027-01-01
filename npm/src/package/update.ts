@@ -7,6 +7,7 @@ import { mirrorEnvironment, mirrorManager } from './documents.ts';
 import { Lockfile } from './lockfile.ts';
 
 export interface UpdateOptions {
+  repository: Repository;
   /** Directory that holds package.json, relative to the root of the repository. */
   directory?: string;
   /** Receives the commands that run. */
@@ -27,7 +28,7 @@ export class Update {
   readonly #directory: string;
   readonly #io: Output;
 
-  constructor(repository: Repository, { directory = '.', io = process.stdout }: UpdateOptions = {}) {
+  constructor({ repository, directory = '.', io = process.stdout }: UpdateOptions) {
     this.#repository = repository;
     this.#io = io;
     this.#directory = normalize(`${directory}/`).slice(0, -1) || '/';
@@ -56,11 +57,15 @@ export class Update {
   }
 
   get locked(): Lockfile {
-    return new Lockfile(this.#repository.read(this.lockfile) ?? '', this.#repository.read(this.manifest) ?? '');
+    return new Lockfile({
+      lockfile: this.#repository.read(this.lockfile) ?? '', manifest: this.#repository.read(this.manifest) ?? '',
+    });
   }
 
   get previouslyLocked(): Lockfile {
-    return new Lockfile(this.#repository.committed(this.lockfile), this.#repository.committed(this.manifest));
+    return new Lockfile({
+      lockfile: this.#repository.committed(this.lockfile), manifest: this.#repository.committed(this.manifest),
+    });
   }
 
   /**
@@ -76,11 +81,11 @@ export class Update {
       const content = this.#repository.read(path);
       if (content === undefined) continue;
 
-      const current = basename(path) === 'README.md' ? mirrorEnvironment(content, single) : content;
-      const updated = manager ? mirrorManager(current, 'pnpm', manager) : current;
+      const current = basename(path) === 'README.md' ? mirrorEnvironment({ content, versions: single }) : content;
+      const updated = manager ? mirrorManager({ content: current, label: 'pnpm', version: manager }) : current;
       if (updated === content) continue;
 
-      this.#repository.write(path, updated);
+      this.#repository.write({ path, content: updated });
       this.mirrored.push(path);
     }
   }
@@ -105,7 +110,7 @@ export class Update {
     try {
       run();
     } catch (error) {
-      for (const [path, content] of originals) if (content !== undefined) this.#repository.write(path, content);
+      for (const [path, content] of originals) if (content !== undefined) this.#repository.write({ path, content });
       throw error;
     }
   }

@@ -41,7 +41,7 @@ export class Repository {
     return isUtf8(content) && !content.includes(0) ? content.toString() : undefined;
   }
 
-  write(path: string, content: string): void {
+  write({ path, content }: { path: string; content: string }): void {
     writeFileSync(join(this.root, path), content);
   }
 

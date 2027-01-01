@@ -21,7 +21,7 @@ test('highlights are truncated with balanced code', () => {
 
 test('Markdown is defused', () => {
   const notes = '## Changes\r\n- Thanks @octocat, fixes #12 and o/r#3\n- https://github.com/o/r/issues/4\n- [#5](x)\n';
-  const output = toMarkdown(notes, 'a/b');
+  const output = toMarkdown({ notes, repository: 'a/b' });
 
   assert.ok(output.includes(
     '**Changes**\n- Thanks @\u200Boctocat, fixes [#12](https://redirect.github.com/a/b/issues/12)',
@@ -32,26 +32,29 @@ test('Markdown is defused', () => {
 });
 
 test('long Markdown closes fences and details', () => {
-  const output = toMarkdown(`<details>\n\`\`\`\n${'@code\n'.repeat(60)}\`\`\`\n</details>\n`, 'a/b');
+  const notes = `<details>\n\`\`\`\n${'@code\n'.repeat(60)}\`\`\`\n</details>\n`;
+  const output = toMarkdown({ notes, repository: 'a/b' });
 
   assert.ok(output.includes('@code\n```\n</details>\n\n_… 24 more lines in the full release notes._\n'));
 });
 
 test('layout HTML is dropped outside of fences', () => {
   assert.equal(
-    toMarkdown('<table>\n<tr>\nad\n</table>\n\n\nText\n```\n<br>\n```\n', 'a/b'), 'Text\n```\n<br>\n```\n',
+    toMarkdown({ notes: '<table>\n<tr>\nad\n</table>\n\n\nText\n```\n<br>\n```\n', repository: 'a/b' }),
+    'Text\n```\n<br>\n```\n',
   );
 });
 
 test('comments are dropped outside of fences', () => {
   const notes = '<!-- one -->\nText\n<!-- two\nlines -->\n```\n<!-- code\n```\n<!-- kept --> tail\n<!-- open\nhidden\n';
 
-  assert.equal(toMarkdown(notes, 'a/b'), 'Text\n```\n<!-- code\n```\n<!-- kept --> tail\n');
+  assert.equal(toMarkdown({ notes, repository: 'a/b' }), 'Text\n```\n<!-- code\n```\n<!-- kept --> tail\n');
 });
 
 test('headings become bold lines', () => {
   assert.equal(
-    toMarkdown('# One ##\n## Two #a  \n### ###\n#four\n', 'a/b'), '**One**\n**Two #a**\n**#**\n#four\n',
+    toMarkdown({ notes: '# One ##\n## Two #a  \n### ###\n#four\n', repository: 'a/b' }),
+    '**One**\n**Two #a**\n**#**\n#four\n',
   );
 });
 
@@ -64,6 +67,6 @@ test('hostile notes do not stall', { timeout: 10_000 }, () => {
   ];
   for (const line of lines) {
     highlights(line);
-    toMarkdown(line, 'a/b');
+    toMarkdown({ notes: line, repository: 'a/b' });
   }
 });

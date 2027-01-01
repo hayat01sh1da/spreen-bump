@@ -4,11 +4,12 @@ import { Entry } from '../src/package/entry.ts';
 import { Lockfile } from '../src/package/lockfile.ts';
 
 function lock(...ids: string[]): Lockfile {
-  return new Lockfile(`packages:\n${ids.map((id) => `  '${id}':\n`).join('')}`, '');
+  return new Lockfile({ lockfile: `packages:\n${ids.map((id) => `  '${id}':\n`).join('')}`, manifest: '' });
 }
 
 function changes(before: Lockfile, after: Lockfile): string[] {
-  return Entry.between(before, after).map(({ label, old, new: version, what }) => `${label} ${old}>${version} ${what}`);
+  return Entry.between({ before, after })
+    .map(({ label, old, new: version, what }) => `${label} ${old}>${version} ${what}`);
 }
 
 test('the first number that differs gives the level', () => {

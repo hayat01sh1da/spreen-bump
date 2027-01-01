@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).  
 One repository hosts three packages, so releases are tagged per ecosystem (`ruby-vX.Y.Z` for the RubyGems gem, `python-vX.Y.Z` for the PyPI library, `npm-vX.Y.Z` for the npm package).
 
+## [Unreleased]
+
+### 1. Changed
+
+- **Breaking (library):** methods with more than one argument take all of them by name, so that a call says what each value is. The commands and their options are unchanged.
+  - RubyGems: `SpreenBump::Runtime::Update.new(repository:, client:)`, `SpreenBump::Package::Update.new(repository:, directory:)`, and both `Report.new(update:, …, label:)`.
+  - PyPI: `RuntimeUpdate(repository=…, client=…)`, `PackageUpdate(repository=…, directory=…, python=…)`, and the two reports likewise.
+  - npm: `new RuntimeUpdate({ repository, client })`, `new PackageUpdate({ repository, directory, io })`, `renderRuntimeReport({ update, label })`, `renderPackageReport({ update, registry, label })` and `CLI.start({ argv, client })`.
+  - All three: the methods of `Repository`, `Client` and `Registry` with several arguments, such as `Repository#write`.
+
 ## [1.0.0] (RubyGem and PyPI) - 2026-12-31
 
 The first stable release of the RubyGems gem and the PyPI library, next to the npm package 1.0.0. Their code is the same as in 0.1.1.

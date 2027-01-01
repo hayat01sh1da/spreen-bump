@@ -24,15 +24,15 @@ test('answers are cached, and the token stays with GitHub', async () => {
   requests = [];
   const client = new Client({ token: 'secret' });
 
-  assert.deepEqual(await client.json(`${url}/moved`), { a: 1 });
-  assert.deepEqual(await client.json(`${url}/moved`), { a: 1 });
+  assert.deepEqual(await client.json({ url: `${url}/moved` }), { a: 1 });
+  assert.deepEqual(await client.json({ url: `${url}/moved` }), { a: 1 });
   assert.deepEqual(requests, ['/moved anonymous', '/here anonymous']);
 });
 
 test('a lookup that fails is empty', async () => {
   const client = new Client({ token: '' });
 
-  assert.equal(await client.text(`${url}/nowhere`), '');
-  assert.equal(await client.json('http://127.0.0.1:1/'), undefined);
+  assert.equal(await client.text({ url: `${url}/nowhere` }), '');
+  assert.equal(await client.json({ url: 'http://127.0.0.1:1/' }), undefined);
   assert.equal(await client.exists('no url'), false);
 });

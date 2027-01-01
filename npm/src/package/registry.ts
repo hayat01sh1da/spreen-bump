@@ -28,7 +28,8 @@ export class Registry {
     const all = text((await this.#info(name)).description).replace(/\s+/g, ' ').trim().replaceAll('|', '\\|')
       .replaceAll('<', '&lt;');
     const sentence = /^.{19,}?\.(?= )/.exec(all)?.[0] ?? all;
-    const shown = first(sentence, 200) === sentence ? sentence : `${first(sentence, 197).trimEnd()}...`;
+    const fits = first({ text: sentence, count: 200 }) === sentence;
+    const shown = fits ? sentence : `${first({ text: sentence, count: 197 }).trimEnd()}...`;
     return !shown || shown.endsWith('.') ? shown : `${shown}.`;
   }
 
@@ -47,8 +48,8 @@ export class Registry {
    * Every release with old < version <= new, oldest first. Pre-releases are
    * skipped unless the new version is one itself.
    */
-  async releasesBetween(name: string, old: string, version: string): Promise<string[]> {
-    const { versions } = mapping(await this.#client.json(`${REGISTRY}/${name}`, COMPACT));
+  async releasesBetween({ name, old, version }: { name: string; old: string; version: string }): Promise<string[]> {
+    const { versions } = mapping(await this.#client.json({ url: `${REGISTRY}/${name}`, accept: COMPACT }));
     const found = Object.keys(mapping(versions)).filter((candidate) => (
       compareVersions(candidate, old) > 0 && compareVersions(candidate, version) <= 0 &&
         (!isPrerelease(candidate) || isPrerelease(version))
@@ -60,7 +61,9 @@ export class Registry {
    * Tags come in many shapes (v1.2.3, 1.2.3, @scope/name@1.2.3), so any tag
    * that ends in the version matches, preferring one that names the package.
    */
-  async githubRelease(repository: string, name: string, version: string): Promise<Release | undefined> {
+  async githubRelease({ repository, name, version }: {
+    repository: string; name: string; version: string;
+  }): Promise<Release | undefined> {
     const answer = await this.#client.github(`repos/${repository}/releases?per_page=100`);
     const releases = Array.isArray(answer) ? answer.map(mapping) : [];
     const tag = new RegExp(`(?:^|[^0-9A-Za-z.])v?${escapeRegExp(version)}$`);
@@ -76,7 +79,7 @@ export class Registry {
   }
 
   async #info(name: string): Promise<Record<string, unknown>> {
-    return mapping(await this.#client.json(`${REGISTRY}/${name}/latest`));
+    return mapping(await this.#client.json({ url: `${REGISTRY}/${name}/latest` }));
   }
 }
 

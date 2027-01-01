@@ -67,7 +67,7 @@ export class Releases {
     const rows = this.#releases.map(({ version, date, kind, commits }) => (
       [`[v${version}](https://nodejs.org/en/blog/release/v${version})`, date, kind, String(commits.length)]
     ));
-    return table(['Release', 'Date', 'Kind', 'Commits'], rows);
+    return table({ headings: ['Release', 'Date', 'Kind', 'Commits'], rows });
   }
 
   /** What else moves along with the runtime. */
@@ -82,7 +82,7 @@ export class Releases {
     if (rows.length === 0) return '';
 
     return `Components bundled with Node.js:\n\n${
-      table(['Component', 'Before', 'After', 'Changes & Differences'], rows)}`;
+      table({ headings: ['Component', 'Before', 'After', 'Changes & Differences'], rows })}`;
   }
 
   /** New features first. */
@@ -106,7 +106,7 @@ export class Releases {
 
     const rest = counts.slice(MAX_BARS).reduce((sum, [, count]) => sum + count, 0);
     const bars = [...counts.slice(0, MAX_BARS), ...(rest > 0 ? [['Other', rest] as const] : [])];
-    return `Commits by subsystem:\n\n${mermaid(barChart(bars, 'Commits', { horizontal: true }))}`;
+    return `Commits by subsystem:\n\n${mermaid(barChart({ counts: bars, unit: 'Commits', horizontal: true }))}`;
   }
 
   /** The notable changes, the newest releases first in line for the budget. */
@@ -114,14 +114,15 @@ export class Releases {
     let length = 0;
     const quoted = this.#releases.filter(({ notable }) => notable.trim()).map(({ version, date, notable }) => (
       `**[v${version}](https://github.com/nodejs/node/releases/tag/v${version})** notable changes (${date})\n\n` +
-        toMarkdown(notable, 'nodejs/node')
+        toMarkdown({ notes: notable, repository: 'nodejs/node' })
     ));
     const kept = quoted.reverse().filter((note) => (length += note.length) <= NOTES_BUDGET).reverse();
     if (kept.length === 0) return '';
 
     const hidden = quoted.length - kept.length;
+    const older = plural({ count: hidden, noun: 'older release' });
     const rest = hidden > 0
-      ? `\n_The notes of ${plural(hidden, 'older release')} are left out to keep the description within the size ` +
+      ? `\n_The notes of ${older} are left out to keep the description within the size ` +
         'limit of GitHub. Follow the links in the table._\n'
       : '';
     return `<details>\n<summary>Release notes</summary>\n\n${kept.join('\n')}${rest}\n</details>\n`;

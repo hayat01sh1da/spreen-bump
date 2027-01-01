@@ -23,7 +23,7 @@ export class FakeClient extends Client {
     this.#responses = responses;
   }
 
-  override text(url: string): Promise<string> {
+  override text({ url }: { url: string }): Promise<string> {
     const response = this.#responses[url] ?? '';
     return Promise.resolve(typeof response === 'string' ? response : JSON.stringify(response));
   }

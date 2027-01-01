@@ -85,11 +85,11 @@ beforeEach(() => {
 });
 
 function createUpdate(directory = 'app'): PackageUpdate {
-  return new PackageUpdate(workspace.repository, { directory, io: new StringOutput() });
+  return new PackageUpdate({ repository: workspace.repository, directory, io: new StringOutput() });
 }
 
 function report(client = new FakeClient()): Promise<string> {
-  return renderPackageReport(createUpdate(), new Registry(client), 'npm');
+  return renderPackageReport({ update: createUpdate(), registry: new Registry(client), label: 'npm' });
 }
 
 /** Puts a stand-in for `pnpm` on PATH that logs its arguments and installs the given files. */

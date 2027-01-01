@@ -4,12 +4,12 @@ import { Releases } from './releases.ts';
 import type { Update } from './update.ts';
 
 /** The pull request description of a runtime bump. */
-export async function renderReport(update: Update, label: string): Promise<string> {
+export async function renderReport({ update, label }: { update: Update; label: string }): Promise<string> {
   const workflow = `Daily Runtime Update - ${label}`;
   const files = new Files(update);
   const releases = await Releases.load(update);
   const [old, now] = [update.spell(update.old), update.spell(update.new)];
-  const releaseCount = plural(releases.count, 'release');
+  const releaseCount = plural({ count: releases.count, noun: 'release' });
 
   return `## 1. Overview
 
@@ -34,7 +34,8 @@ The bump takes in ${releaseCount}.
 ${releases.render()}
 ## 3. Summary
 
-Node.js is bumped from ${old} to ${now} across ${plural(files.count, 'file')} (${files.breakdown}), taking in \
+Node.js is bumped from ${old} to ${now} across \
+${plural({ count: files.count, noun: 'file' })} (${files.breakdown}), taking in \
 ${releaseCount}.  
 ${seriesNote(update)}  
 Please review the release notes and make sure that all CI workflows pass before merging this pull request.  

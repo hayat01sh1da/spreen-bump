@@ -38,12 +38,13 @@ export class Files {
 
   /** "2 version pins, 1 container image" */
   get breakdown(): string {
-    return [...this.#categories].map(([category, paths]) => plural(paths.length, NOUNS[category])).join(', ');
+    return [...this.#categories]
+      .map(([category, paths]) => plural({ count: paths.length, noun: NOUNS[category] })).join(', ');
   }
 
   get table(): string {
     const rows = [...this.#update.changes].map(([path, changes]) => this.#row(path, changes));
-    return table(['Files', 'Before', 'After', 'Changes & Differences'], rows);
+    return table({ headings: ['Files', 'Before', 'After', 'Changes & Differences'], rows });
   }
 
   /** The bump fanning out to every copy, grouped by what the copy controls. */
@@ -143,7 +144,8 @@ function codePair(change: Change): [before: string, after: string] {
 /** Part of a line as an inline code span that survives a table cell. */
 function codeSpan(chars: readonly string[], start: number): string {
   const shown = `${start > 0 ? '…' : ''}${chars.slice(start).join('')}`;
-  const cut = first(shown, MAX_CODE) === shown ? shown : `${first(shown, MAX_CODE - 3)}…`;
+  const fits = first({ text: shown, count: MAX_CODE }) === shown;
+  const cut = fits ? shown : `${first({ text: shown, count: MAX_CODE - 3 })}…`;
   const text = cut.replaceAll('|', '\\|');
   return text.includes('`') ? `\`\` ${text} \`\`` : `\`${text}\``;
 }

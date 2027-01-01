@@ -70,7 +70,7 @@ export function highlights(notes: string): string[] {
 /** Empty when the bullet is not worth reading. */
 function condense(bullet: string): string {
   const line = STRIPPED.reduce(
-    (text, [pattern, replacement]) => text.replace(pattern, replacement), first(bullet, MAX_BULLET),
+    (text, [pattern, replacement]) => text.replace(pattern, replacement), first({ text: bullet, count: MAX_BULLET }),
   );
   if (line.length < 8 || SKIPPED.some((pattern) => pattern.test(line))) return '';
 
@@ -79,9 +79,9 @@ function condense(bullet: string): string {
 }
 
 function truncate(line: string): string {
-  if (first(line, MAX_HIGHLIGHT) === line) return line;
+  if (first({ text: line, count: MAX_HIGHLIGHT }) === line) return line;
 
-  const cut = first(line.replace(/^(.{1,117})\s.*$/u, '$1'), 117);
+  const cut = first({ text: line.replace(/^(.{1,117})\s.*$/u, '$1'), count: 117 });
   return `${cut}${cut.split('`').length % 2 === 0 ? '`' : ''}…`;
 }
 
@@ -90,7 +90,7 @@ function truncate(line: string): string {
  * outline stays intact, and long notes are cut off without leaving a code
  * fence or a <details> element open.
  */
-export function toMarkdown(notes: string, repository: string): string {
+export function toMarkdown({ notes, repository }: { notes: string; repository: string }): string {
   const lines = squeeze(withoutLayout(withoutComments(linesOf(notes.replaceAll('\r', '')))));
   const kept = defuseAll(lines.slice(0, MAX_LINES), repository);
   const hidden = lines.length - kept.length;

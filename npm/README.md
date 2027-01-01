@@ -53,7 +53,7 @@ As a library (ES modules, with type definitions):
 ```ts
 import { Client, Repository, RuntimeUpdate } from 'spreen-bump';
 
-const update = new RuntimeUpdate(new Repository('.'), new Client());
+const update = new RuntimeUpdate({ repository: new Repository('.'), client: new Client() });
 await update.run();
 if (update.isChanged) console.log(update.old, update.new, [...update.changes.keys()]);
 ```
