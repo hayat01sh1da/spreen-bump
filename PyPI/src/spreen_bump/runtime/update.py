@@ -21,7 +21,7 @@ _ACTION_PIN = re.compile(r'^ *python-version: *["\']?([0-9.]+)', re.M)
 _IMAGE = re.compile(r'\bpython:[0-9$]|\bPYTHON_VERSION=')
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Change:
     """One rewritten line."""
     line: int
@@ -37,7 +37,7 @@ class RuntimeUpdate:
     CHANGELOG.md keeps its history, and .github/workflows/ is left alone
     because GITHUB_TOKEN cannot push workflow changes."""
 
-    def __init__(self, repository: Repository, client: Client) -> None:
+    def __init__(self, *, repository: Repository, client: Client) -> None:
         self.repository = repository
         self.client = client
         self.old = self._pinned_version()
@@ -130,10 +130,11 @@ class RuntimeUpdate:
         before = content.split('\n')
         after = [self._replace_pin(line) if pinned
                  else self.replace_version(line) for line in before]
-        changes = [Change(number, was, now) for number, (was, now)
+        changes = [Change(line=number, before=was, after=now)
+                   for number, (was, now)
                    in enumerate(zip(before, after), start=1) if was != now]
         if changes:
-            self.repository.write(path, '\n'.join(after))
+            self.repository.write(path=path, content='\n'.join(after))
             self.changes[path] = changes
 
     def _replace_pin(self, line: str) -> str:

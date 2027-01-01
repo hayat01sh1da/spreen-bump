@@ -14,7 +14,7 @@ class PackageRow:
     """Why the library is there, every release between the two versions, the
     highlights of their notes, and links."""
 
-    def __init__(self, entry: PackageEntry, registry: Registry,
+    def __init__(self, *, entry: PackageEntry, registry: Registry,
                  kind: str) -> None:
         self.entry = entry
         self.registry = registry
@@ -41,7 +41,7 @@ class PackageRow:
         quoted = '\n'.join(
             f'**[{release.tag}]({release.url})**'
             + (f' ({release.date})' if release.date else '') + '\n\n'
-            + to_markdown(release.body, self._repository)
+            + to_markdown(notes=release.body, repository=self._repository)
             for release in self._releases.values())
         return (f'<details>\n<summary><code>{self.entry.name}</code> '
                 f'{self.entry.old or "none"} → {self.entry.new}</summary>\n\n'
@@ -58,7 +58,7 @@ class PackageRow:
         if not entry.old:
             return [(entry.new, '')]
         return self.registry.releases_between(
-            entry.name, entry.old, entry.new)
+            name=entry.name, old=entry.old, new=entry.new)
 
     @cached_property
     def _releases(self) -> dict[str, GitHubRelease]:
@@ -67,7 +67,8 @@ class PackageRow:
         if self._repository:
             for version, _ in reversed(self._versions[-MAX_RELEASES:]):
                 release = self.registry.github_release(
-                    self._repository, self.entry.name, version)
+                    repository=self._repository, name=self.entry.name,
+                    version=version)
                 if release:
                     found[version] = release
         return found
@@ -86,7 +87,8 @@ class PackageRow:
             else f'{dated[0]} … {dated[-1]}'
         if not self.entry.old:
             return f'**Release:** {shown}.'
-        return (f'**Includes {markdown.plural(len(dated), "release")}:** '
+        count = markdown.plural(count=len(dated), noun='release')
+        return (f'**Includes {count}:** '
                 f'{shown}.')
 
     def _highlights(self) -> list[str]:
@@ -127,7 +129,7 @@ class PackageRow:
     def _compare_link(self, release: GitHubRelease) -> str:
         entry = self.entry
         previous = self.registry.github_release(
-            self._repository, entry.name, entry.old)
+            repository=self._repository, name=entry.name, version=entry.old)
         old_tag = previous.tag if previous \
             else release.tag.replace(entry.new, entry.old)
         span = f'{old_tag}...{release.tag}'

@@ -69,7 +69,7 @@ def _write_body(path: str | None, body: str) -> None:
 
 
 def _runtime(args: argparse.Namespace) -> None:
-    update = RuntimeUpdate(Repository(), Client())
+    update = RuntimeUpdate(repository=Repository(), client=Client())
     changed = update.run()
     for notice in update.notices:
         print(f'::notice::{notice}')
@@ -78,7 +78,8 @@ def _runtime(args: argparse.Namespace) -> None:
         for path in update.changes:
             print(f'  {path}')
         if args.body:
-            _write_body(args.body, RuntimeReport(update, args.label).render())
+            report = RuntimeReport(update=update, label=args.label)
+            _write_body(args.body, report.render())
     else:
         print(f'No newer Python release to bump {update.old} to.')
     _write_outputs(changed=str(changed).lower(), old=update.old,
@@ -86,13 +87,15 @@ def _runtime(args: argparse.Namespace) -> None:
 
 
 def _packages(args: argparse.Namespace) -> None:
-    update = PackageUpdate(Repository(), args.directory, args.python)
+    update = PackageUpdate(
+        repository=Repository(), directory=args.directory, python=args.python)
     changed = update.changed if args.report_only \
         else update.run(skip_toolchain=args.skip_toolchain)
     for path in update.mirrored:
         print(f'Mirrored the updated versions to {path}')
     if args.body:
-        report = PackageReport(update, Registry(Client()), args.label)
+        report = PackageReport(
+            update=update, registry=Registry(Client()), label=args.label)
         _write_body(args.body, report.render())
     print(f'Updated {update.lockfile}.' if changed
           else 'No dependency changes detected.')

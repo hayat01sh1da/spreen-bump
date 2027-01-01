@@ -35,14 +35,15 @@ class RuntimeFiles:
 
     def breakdown(self) -> str:
         """`2 version pins, 1 container image`"""
-        return ', '.join(markdown.plural(len(paths), _NOUNS[category])
+        return ', '.join(markdown.plural(count=len(paths),
+                                         noun=_NOUNS[category])
                          for category, paths in self._categories.items())
 
     def table(self) -> str:
         return markdown.table(
-            ['Files', 'Before', 'After', 'Changes & Differences'],
-            [self._row(path, changes)
-             for path, changes in self.update.changes.items()])
+            headings=['Files', 'Before', 'After', 'Changes & Differences'],
+            rows=[self._row(path, changes)
+                  for path, changes in self.update.changes.items()])
 
     def diagram(self) -> str:
         """The bump fanning out to every copy, grouped by what the copy

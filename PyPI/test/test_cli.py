@@ -37,7 +37,7 @@ def test_report_only_writes_the_body_and_the_outputs(
         capsys: pytest.CaptureFixture[str]) -> None:
     project.commit({'requirements.txt': 'six==1.16.0\n',
                     'requirements.lock': 'six==1.16.0\n'})
-    project.write('requirements.lock', 'six==1.17.0\n')
+    project.write(path='requirements.lock', content='six==1.17.0\n')
     monkeypatch.chdir(project.root)
     monkeypatch.setenv('GITHUB_OUTPUT', 'outputs')
     monkeypatch.setattr(cli, 'Client', FakeClient)

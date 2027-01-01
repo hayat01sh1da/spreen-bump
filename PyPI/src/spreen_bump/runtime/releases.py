@@ -16,7 +16,7 @@ MAX_HIGHLIGHTS = 8
 MAX_BARS = 10
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Release:
     """One Python release with the changes its changelog lists."""
     version: str
@@ -54,8 +54,9 @@ class RuntimeReleases:
         # The changelog of the newest release also carries every older one.
         page = update.client.text(CHANGELOG_URL.format(update.new))
         self.releases = [
-            Release(version, dates.get(f'Python {version}') or '-',
-                    _parse_entries(page, version))
+            Release(version=version,
+                    date=dates.get(f'Python {version}') or '-',
+                    entries=_parse_entries(page, version))
             for version in update.releases()]
 
     @property
@@ -69,9 +70,10 @@ class RuntimeReleases:
 
     def _table(self) -> str:
         return markdown.table(
-            ['Release', 'Date', 'Kind', 'Changelog entries'],
-            [[f'[{r.version}]({r.url})', r.date, r.kind, str(len(r.entries))]
-             for r in self.releases])
+            headings=['Release', 'Date', 'Kind', 'Changelog entries'],
+            rows=[[f'[{r.version}]({r.url})', r.date, r.kind,
+                   str(len(r.entries))]
+                  for r in self.releases])
 
     def _highlights(self) -> str:
         """Security fixes first, then the core and library changes."""
@@ -103,7 +105,7 @@ class RuntimeReleases:
         if other:
             bars.append(('Other', other))
         return 'Changelog entries by area:\n\n' + markdown.mermaid(
-            markdown.bar_chart(bars, 'Entries', horizontal=True))
+            markdown.bar_chart(counts=bars, unit='Entries', horizontal=True))
 
     def _notes(self) -> str:
         """The security fixes in full."""
@@ -112,7 +114,8 @@ class RuntimeReleases:
             fixes = release.texts('Security')
             if fixes:
                 notes = to_markdown(
-                    '\n'.join(f'- {fix}' for fix in fixes), 'python/cpython')
+                    notes='\n'.join(f'- {fix}' for fix in fixes),
+                    repository='python/cpython')
                 quoted.append(f'**[{release.version}]({release.url})** '
                               f'security fixes ({release.date})\n\n{notes}')
         if not quoted:

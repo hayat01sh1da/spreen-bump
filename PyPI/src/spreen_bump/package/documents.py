@@ -9,7 +9,7 @@ from .registry import normalize
 _DOCUMENTED = r'\d+(?:\.\d+)*(?:\.?(?:a|b|rc|alpha|beta|dev|post)\.?\d*)?'
 
 
-def mirror_manager(content: str, label: str, version: str) -> str:
+def mirror_manager(*, content: str, label: str, version: str) -> str:
     """Rewrites the `- <label> X.Y.Z` bullets and the `<label> X.Y.Z` inside
     a package.json description. A deliberate range such as `- pip 26.x` stays
     as it is, and so do line endings and trailing spaces."""
@@ -25,7 +25,7 @@ def mirror_manager(content: str, label: str, version: str) -> str:
         content, flags=re.M)
 
 
-def mirror_environment(content: str, versions: dict[str, str]) -> str:
+def mirror_environment(*, content: str, versions: dict[str, str]) -> str:
     """Rewrites the library bullets of the Environment sections only, because
     a library name is likelier than a package manager's to turn up in prose
     or in quoted output."""

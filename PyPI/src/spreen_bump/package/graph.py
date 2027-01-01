@@ -23,7 +23,7 @@ class PackageGraph:
     """Mermaid flowchart from each declared dependency down to every updated
     library it pulls in, along the shortest path."""
 
-    def __init__(self, entries: list[PackageEntry], direct: set[str],
+    def __init__(self, *, entries: list[PackageEntry], direct: set[str],
                  requirers: dict[str, list[str]]) -> None:
         self.entries = {entry.key: entry for entry in entries}
         self.direct = direct

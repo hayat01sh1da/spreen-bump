@@ -3,7 +3,7 @@
 import os
 
 
-def table(headings: list[str], rows: list[list[str]]) -> str:
+def table(*, headings: list[str], rows: list[list[str]]) -> str:
     lines = ['|' + ' |'.join(cells) + ' |\n' for cells in [headings, *rows]]
     lines.insert(1, '|' + ':-|' * len(headings) + '\n')
     return ''.join(lines)
@@ -21,11 +21,11 @@ def code_list(names: list[str]) -> str:
     return ', '.join(quoted[:-1]) + ' and ' + quoted[-1]
 
 
-def plural(count: int, noun: str) -> str:
+def plural(*, count: int, noun: str) -> str:
     return f'{count} {noun}' + ('' if count == 1 else 's')
 
 
-def bar_chart(counts: list[tuple[str, int]], unit: str,
+def bar_chart(*, counts: list[tuple[str, int]], unit: str,
               horizontal: bool = False) -> str:
     labels = ', '.join(
         '"' + label.replace('"', '') + '"' for label, _ in counts)

@@ -94,7 +94,7 @@ def _condense(bullet: str) -> str:
     return line
 
 
-def to_markdown(notes: str, repository: str) -> str:
+def to_markdown(*, notes: str, repository: str) -> str:
     """Release notes made safe to embed: headings become bold lines so the
     template outline stays intact, and long notes are cut off without leaving
     a code fence or a <details> element open."""

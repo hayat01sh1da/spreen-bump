@@ -45,7 +45,7 @@ class PackageUpdate:
     requirements.lock, mirrors the versions to requirements.txt, and mirrors
     them to the Environment sections of the READMEs that document them."""
 
-    def __init__(self, repository: Repository, directory: str = '.',
+    def __init__(self, *, repository: Repository, directory: str = '.',
                  python: str | None = None) -> None:
         self.repository = repository
         self.directory = PurePosixPath(directory.replace(os.sep, '/'))
@@ -113,11 +113,13 @@ class PackageUpdate:
                 continue
             updated = content
             if PurePosixPath(path).name == 'README.md':
-                updated = mirror_environment(updated, versions)
+                updated = mirror_environment(
+                    content=updated, versions=versions)
             if pip:
-                updated = mirror_manager(updated, 'pip', pip)
+                updated = mirror_manager(
+                    content=updated, label='pip', version=pip)
             if updated != content:
-                self.repository.write(path, updated)
+                self.repository.write(path=path, content=updated)
                 self.mirrored.append(path)
 
     def _documents(self) -> list[str]:
@@ -155,7 +157,8 @@ class PackageUpdate:
         lines = [line for line in frozen.splitlines()
                  if not line.startswith('pip==')]
         self.repository.write(
-            self.lockfile, '\n'.join([*lines, f'pip=={version}']) + '\n')
+            path=self.lockfile, content='\n'.join(
+                [*lines, f'pip=={version}']) + '\n')
 
     def _mirror_to_manifest(self) -> None:
         locked = self.locked().versions
@@ -165,7 +168,7 @@ class PackageUpdate:
             return f'{match[1]}=={version}' if version else match[0]
 
         content = self.repository.read(self.manifest) or ''
-        self.repository.write(self.manifest, '\n'.join(
+        self.repository.write(path=self.manifest, content='\n'.join(
             _PIN.sub(pin, line) for line in content.split('\n')))
 
     def _pip(self, *arguments: str, capture: bool = False) -> str:

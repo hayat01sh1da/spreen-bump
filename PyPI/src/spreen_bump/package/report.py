@@ -23,15 +23,16 @@ TITLES = {
 
 
 class PackageReport:
-    def __init__(self, update: PackageUpdate, registry: Registry,
+    def __init__(self, *, update: PackageUpdate, registry: Registry,
                  label: str) -> None:
         self.update = update
         self.workflow = f'Daily Dependencies Update - {label}'
         self.direct = update.declared()
         self.requirers = update.requirers()
         self.entries = PackageEntry.between(
-            update.previously_locked(), update.locked())
-        self.rows = [PackageRow(entry, registry, self._kind(entry))
+            before=update.previously_locked(), after=update.locked())
+        self.rows = [PackageRow(
+            entry=entry, registry=registry, kind=self._kind(entry))
                      for entry in self.entries]
         # Only these are looked up, to keep the number of requests bounded.
         self.detailed = [row for row in self.rows
@@ -56,7 +57,7 @@ The updated versions are mirrored to `{update.manifest}` and to the Environment 
     def _summary(self) -> str:
         return f'''## 3. Summary
 
-{markdown.plural(len(self.entries), 'library change')} in `{self.update.lockfile}`.  
+{markdown.plural(count=len(self.entries), noun='library change')} in `{self.update.lockfile}`.  
 Please make sure that all CI workflows pass before merging this pull request.  
 
 ## 4. References
@@ -71,8 +72,8 @@ Please make sure that all CI workflows pass before merging this pull request.
         cells = [row.cells('' if row in self.detailed else skipped)
                  for row in self.rows]
         return markdown.table(
-            ['Libraries', 'Before', 'After', 'Changes & Differences'],
-            cells or [['', '', '', 'No dependency changes detected']])
+            headings=['Libraries', 'Before', 'After', 'Changes & Differences'],
+            rows=cells or [['', '', '', 'No dependency changes detected']])
 
     def _kind(self, entry: PackageEntry) -> str:
         if entry.key == 'pip':
@@ -94,7 +95,8 @@ Please make sure that all CI workflows pass before merging this pull request.
 
     def _graph(self) -> str:
         flowchart = PackageGraph(
-            self.entries, self.direct, self.requirers).render()
+            entries=self.entries, direct=self.direct,
+            requirers=self.requirers).render()
         if not flowchart:
             return ''
         return ('**Dependency graph**: how each updated library is reached '
@@ -112,7 +114,8 @@ Please make sure that all CI workflows pass before merging this pull request.
                   if style in tally]
         return (f'**Updates by semver level**: {len(self.entries)} changed '
                 'libraries.  \n\n'
-                + markdown.mermaid(markdown.bar_chart(counts, 'Libraries')))
+                + markdown.mermaid(
+                    markdown.bar_chart(counts=counts, unit='Libraries')))
 
     def _notes(self) -> list[str]:
         """The full notes of the declared dependencies, while the budget

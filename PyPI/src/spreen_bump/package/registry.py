@@ -17,7 +17,7 @@ def normalize(name: str) -> str:
     return re.sub(r'[-_.]+', '-', name).lower()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitHubRelease:
     tag: str
     url: str
@@ -56,7 +56,7 @@ class Registry:
                 return url
         return ''
 
-    def releases_between(self, name: str, old: str,
+    def releases_between(self, *, name: str, old: str,
                          new: str) -> list[tuple[str, str]]:
         """(version, date) of every release with old < version <= new, oldest
         first. Pre-releases are skipped unless <new> is one itself."""
@@ -71,7 +71,7 @@ class Registry:
         found.setdefault(new, '')
         return sorted(found.items(), key=lambda item: sort_key(item[0]))
 
-    def github_release(self, repository: str, name: str,
+    def github_release(self, *, repository: str, name: str,
                        version: str) -> GitHubRelease | None:
         """Tags come in many shapes (v1.2.3, 1.2.3, name-v1.2.3), so any tag
         that ends in the version matches, preferring one that names the
@@ -90,9 +90,9 @@ class Registry:
                        if name.lower() in release['tag_name'].lower()),
                       matches[0])
         return GitHubRelease(
-            chosen['tag_name'], chosen['html_url'],
-            (chosen.get('published_at') or '')[:10],
-            chosen.get('body') or '')
+            tag=chosen['tag_name'], url=chosen['html_url'],
+            date=(chosen.get('published_at') or '')[:10],
+            body=chosen.get('body') or '')
 
     def _document(self, name: str) -> dict[str, Any]:
         document = self.client.json(f'https://pypi.org/pypi/{name}/json')
