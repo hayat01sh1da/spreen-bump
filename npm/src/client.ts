@@ -23,27 +23,27 @@ export class Client {
     this.#timeout = timeout;
   }
 
-  text(url: string, accept?: string): Promise<string> {
+  text({ url, accept }: { url: string; accept?: string | undefined }): Promise<string> {
     const found = this.#cache.get(url) ?? this.#fetch(url, accept);
     this.#cache.set(url, found);
     return found;
   }
 
   /** Undefined when the answer is missing or no JSON. */
-  async json(url: string, accept?: string): Promise<unknown> {
+  async json({ url, accept }: { url: string; accept?: string | undefined }): Promise<unknown> {
     try {
-      return JSON.parse(await this.text(url, accept)) as unknown;
+      return JSON.parse(await this.text({ url, accept })) as unknown;
     } catch {
       return undefined;
     }
   }
 
   github(path: string): Promise<unknown> {
-    return this.json(`${GITHUB_API}${path}`);
+    return this.json({ url: `${GITHUB_API}${path}` });
   }
 
   async exists(url: string): Promise<boolean> {
-    return await this.text(url) !== '';
+    return await this.text({ url }) !== '';
   }
 
   async #fetch(url: string, accept?: string): Promise<string> {

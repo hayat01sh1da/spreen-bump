@@ -1,5 +1,7 @@
 /** Markdown fragments shared by the two pull request descriptions. */
-export function table(headings: readonly string[], rows: readonly (readonly string[])[]): string {
+export function table({ headings, rows }: {
+  headings: readonly string[]; rows: readonly (readonly string[])[];
+}): string {
   const line = (cells: readonly string[]): string => `|${cells.join(' |')} |\n`;
   return `${line(headings)}|${':-|'.repeat(headings.length)}\n${rows.map(line).join('')}`;
 }
@@ -14,13 +16,13 @@ export function codeList(names: readonly string[]): string {
   return [quoted.slice(0, -1).join(', '), ...quoted.slice(-1)].filter(Boolean).join(' and ');
 }
 
-export function plural(count: number, noun: string): string {
+export function plural({ count, noun }: { count: number; noun: string }): string {
   return `${count} ${noun}${count === 1 ? '' : 's'}`;
 }
 
-export function barChart(
-  counts: readonly (readonly [label: string, count: number])[], unit: string, { horizontal = false } = {},
-): string {
+export function barChart({ counts, unit, horizontal = false }: {
+  counts: readonly (readonly [label: string, count: number])[]; unit: string; horizontal?: boolean;
+}): string {
   const values = counts.map(([, count]) => count);
   return [
     `xychart-beta${horizontal ? ' horizontal' : ''}\n`,

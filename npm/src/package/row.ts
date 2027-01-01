@@ -16,6 +16,13 @@ interface Details {
   previous: Release | undefined;
 }
 
+export interface RowOptions {
+  entry: Entry;
+  registry: Registry;
+  kind: string;
+  isDetailed?: boolean;
+}
+
 /**
  * The table row of one changed package: why it is there, every release between
  * the two versions, the highlights of their notes, and links.
@@ -27,18 +34,19 @@ export class Row {
   readonly #isDetailed: boolean;
 
   /** Looks the package up. Without details only its description is. */
-  static async load(entry: Entry, registry: Registry, kind: string, { isDetailed = true } = {}): Promise<Row> {
+  static async load({ entry, registry, kind, isDetailed = true }: RowOptions): Promise<Row> {
     const { name, old, new: version, isRequirement } = entry;
     const isReleased = !isRequirement && version !== '';
     const summary = isRequirement ? '' : await registry.summary(name);
     const repository = isReleased && isDetailed ? await registry.sourceRepository(name) : '';
-    const versions = isReleased && isDetailed && old ? await registry.releasesBetween(name, old, version) : [version];
+    const versions = isReleased && isDetailed && old
+      ? await registry.releasesBetween({ name, old, version }) : [version];
     const releases = new Map<string, Release>();
     for (const each of repository ? versions.slice(-MAX_RELEASES).reverse() : []) {
-      const release = await registry.githubRelease(repository, name, each);
+      const release = await registry.githubRelease({ repository, name, version: each });
       if (release) releases.set(each, release);
     }
-    const previous = repository && old ? await registry.githubRelease(repository, name, old) : undefined;
+    const previous = repository && old ? await registry.githubRelease({ repository, name, version: old }) : undefined;
     return new Row(entry, kind, { summary, repository, versions, releases, previous }, isDetailed);
   }
 
@@ -62,7 +70,7 @@ export class Row {
 
     const { name, old, new: version } = this.entry;
     const quoted = [...releases.values()].map(({ tag, url, date, body }) => (
-      `**[${tag}](${url})**${date && ` (${date})`}\n\n${toMarkdown(body, repository)}`
+      `**[${tag}](${url})**${date && ` (${date})`}\n\n${toMarkdown({ notes: body, repository })}`
     ));
     return `<details>\n<summary><code>${name}</code> ${old || 'none'} → ${version}</summary>\n\n` +
       `${quoted.join('\n')}\n</details>\n`;
@@ -82,7 +90,8 @@ export class Row {
       return date ? `\`${version}\` (${date})` : `\`${version}\``;
     });
     const shown = dated.length > 4 ? `${dated[0]} … ${dated.at(-1)}` : dated.join(', ');
-    return this.entry.old ? `**Includes ${plural(dated.length, 'release')}:** ${shown}.` : `**Release:** ${shown}.`;
+    if (!this.entry.old) return `**Release:** ${shown}.`;
+    return `**Includes ${plural({ count: dated.length, noun: 'release' })}:** ${shown}.`;
   }
 
   #highlights(): string[] {

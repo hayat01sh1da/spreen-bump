@@ -27,7 +27,7 @@ export class Entry {
   readonly isRequirement: boolean;
 
   /** Every difference between two lockfiles, sorted by name. */
-  static between(before: Lockfile, after: Lockfile): Entry[] {
+  static between({ before, after }: { before: Lockfile; after: Lockfile }): Entry[] {
     const locks = [before, after];
     const names = new Set([
       MANAGER, ...locks.flatMap(({ versions, requirements }) => [...versions.keys(), ...requirements.keys()]),

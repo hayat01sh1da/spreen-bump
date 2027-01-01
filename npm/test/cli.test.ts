@@ -13,7 +13,7 @@ const workspace = new Workspace();
 async function start(...argv: string[]): Promise<[status: number, out: string, err: string]> {
   const [stdout, stderr] = [new StringOutput(), new StringOutput()];
   const client = new FakeClient({ [BUILDS_URL]: [{ version: 'v26.1.0' }] });
-  const status = await CLI.start(argv, { client, stdout, stderr });
+  const status = await CLI.start({ argv, client, stdout, stderr });
   return [status, stdout.text, stderr.text];
 }
 

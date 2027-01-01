@@ -30,7 +30,7 @@ const NOTES = `## 2026-03-01, Version 24.2.0 'Krypton' (LTS), @octocat
 const workspace = new Workspace();
 
 async function bump(responses: Record<string, unknown> = BUILDS): Promise<RuntimeUpdate> {
-  const update = new RuntimeUpdate(workspace.repository, new FakeClient(responses));
+  const update = new RuntimeUpdate({ repository: workspace.repository, client: new FakeClient(responses) });
   await update.run();
   return update;
 }
@@ -98,7 +98,7 @@ test('the report explains the bump', async () => {
   const update = await bump({
     ...BUILDS, 'https://api.github.com/repos/nodejs/node/releases/tags/v24.2.0': { tag_name: 'v24.2.0', body: NOTES },
   });
-  const body = await renderRuntimeReport(update, 'npm');
+  const body = await renderRuntimeReport({ update, label: 'npm' });
 
   for (const part of [
     'automatically by the Daily Runtime Update - npm workflow.  ',
@@ -124,7 +124,7 @@ test('the report stays within the size limit of GitHub', async () => {
       [`https://api.github.com/repos/nodejs/node/releases/tags/v${version}`, { body }]
     ))),
   });
-  const report = await renderRuntimeReport(update, 'npm');
+  const report = await renderRuntimeReport({ update, label: 'npm' });
 
   assert.ok(report.length < 65_536);
   assert.match(report, /The notes of \d+ older releases are left out/);

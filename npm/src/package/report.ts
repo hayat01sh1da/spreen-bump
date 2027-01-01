@@ -20,13 +20,15 @@ const TITLES = {
 };
 
 /** The pull request description of a package update. */
-export async function renderReport(update: Update, registry: Registry, label: string): Promise<string> {
+export async function renderReport({ update, registry, label }: {
+  update: Update; registry: Registry; label: string;
+}): Promise<string> {
   const { locked, manifest, lockfile } = update;
   const workflow = `Daily Dependencies Update - ${label}`;
-  const entries = Entry.between(update.previouslyLocked, locked);
+  const entries = Entry.between({ before: update.previouslyLocked, after: locked });
   const rows: Row[] = [];
   for (const entry of entries) {
-    rows.push(await Row.load(entry, registry, kindOf(entry, locked), { isDetailed: rows.length < LOOKUP_LIMIT }));
+    rows.push(await Row.load({ entry, registry, kind: kindOf(entry, locked), isDetailed: rows.length < LOOKUP_LIMIT }));
   }
   const sections = [tableOf(rows), graphOf(entries, update), chartOf(entries), notesOf(rows, locked.declared)];
 
@@ -41,7 +43,7 @@ The updated versions are mirrored to the Environment section of every README.md 
 ${sections.filter(Boolean).join('\n')}
 ## 3. Summary
 
-${plural(entries.length, 'package change')} in \`${lockfile}\`.  
+${plural({ count: entries.length, noun: 'package change' })} in \`${lockfile}\`.  
 Major upgrades stay manual.  
 Please make sure that all CI workflows pass before merging this pull request.  
 
@@ -54,7 +56,7 @@ ${workflowRunLink(workflow)}- [pnpm update documentation](https://pnpm.io/cli/up
 
 function tableOf(rows: readonly Row[]): string {
   const cells = rows.length > 0 ? rows.map((row) => row.cells) : [['', '', '', 'No dependency changes detected']];
-  return table(['Packages', 'Before', 'After', 'Changes & Differences'], cells);
+  return table({ headings: ['Packages', 'Before', 'After', 'Changes & Differences'], rows: cells });
 }
 
 function kindOf(entry: Entry, { declared, requirers }: Lockfile): string {
@@ -83,7 +85,7 @@ function requiredBy(requirers: readonly string[]): string {
 }
 
 function graphOf(entries: readonly Entry[], { locked, manifest, lockfile }: Update): string {
-  const flowchart = renderGraph(entries, locked);
+  const flowchart = renderGraph({ entries, lockfile: locked });
   if (!flowchart) return '';
 
   return `**Dependency graph**: how each updated package is reached from the ones declared in \`${manifest}\`, \
@@ -100,7 +102,8 @@ function chartOf(entries: readonly Entry[]): string {
   const counts = tally(entries.map(({ style }) => style));
   const bars = Object.entries(TITLES).map(([style, title]) => [title, counts.get(style) ?? 0] as const)
     .filter(([, count]) => count > 0);
-  return `**Updates by semver level**: ${entries.length} changed packages.  \n\n${mermaid(barChart(bars, 'Packages'))}`;
+  const chart = mermaid(barChart({ counts: bars, unit: 'Packages' }));
+  return `**Updates by semver level**: ${entries.length} changed packages.  \n\n${chart}`;
 }
 
 /** The full notes of the declared dependencies, while the budget lasts. */

@@ -55,9 +55,9 @@ snapshots:
 `;
 
 test('the parts of a lockfile', () => {
-  const lockfile = new Lockfile(LOCKFILE.replaceAll('\n', '\r\n'), JSON.stringify({
+  const lockfile = new Lockfile({ lockfile: LOCKFILE.replaceAll('\n', '\r\n'), manifest: JSON.stringify({
     packageManager: 'pnpm@12.0.0+sha512.a', devDependencies: { '@babel/core': '^7.0.0' },
-  }));
+  }) });
 
   assert.deepEqual([...lockfile.versions], [['@babel/core', ['7.1.0']], ['react-is', ['18.3.1', '19.0.0']]]);
   assert.deepEqual([...lockfile.requirements], [['@babel/core', '^7.0.0']]);
@@ -66,7 +66,7 @@ test('the parts of a lockfile', () => {
 });
 
 test('missing files are empty', () => {
-  const { versions, manager, declared } = new Lockfile('', '');
+  const { versions, manager, declared } = new Lockfile({ lockfile: '', manifest: '' });
 
   assert.deepEqual([versions.size, manager, declared], [0, '', []]);
 });

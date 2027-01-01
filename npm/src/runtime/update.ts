@@ -45,7 +45,7 @@ export class Update {
   readonly #prefix: string;
   #new: string;
 
-  constructor(repository: Repository, client: Client) {
+  constructor({ repository, client }: { repository: Repository; client: Client }) {
     this.#repository = repository;
     this.client = client;
     const pin = this.#pinnedVersion();
@@ -98,7 +98,7 @@ export class Update {
   }
 
   async #loadBuilds(): Promise<void> {
-    const builds = await this.client.json(BUILDS_URL);
+    const builds = await this.client.json({ url: BUILDS_URL });
     if (!Array.isArray(builds)) throw new SpreenBumpError(`Could not read the Node.js releases from ${BUILDS_URL}`);
 
     for (const build of builds.map(mapping)) {
@@ -153,7 +153,7 @@ export class Update {
       .filter((change) => change.before !== change.after);
     if (changes.length === 0) return;
 
-    this.#repository.write(path, after.join('\n'));
+    this.#repository.write({ path, content: after.join('\n') });
     this.changes.set(path, changes);
   }
 }
