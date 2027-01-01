@@ -53,7 +53,7 @@ from spreen_bump import RuntimeUpdate
 from spreen_bump.client import Client
 from spreen_bump.repository import Repository
 
-update = RuntimeUpdate(Repository('.'), Client())
+update = RuntimeUpdate(repository=Repository('.'), client=Client())
 if update.run():
     print(update.old, update.new, list(update.changes))
 ```
